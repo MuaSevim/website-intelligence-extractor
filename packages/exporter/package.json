@@ -1,0 +1,1 @@
+{ "name": "@wie/exporter", "version": "0.1.0", "private": true, "type": "module", "dependencies": { "@wie/core": "workspace:*", "fflate": "^0.8.2" } }

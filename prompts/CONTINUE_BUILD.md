@@ -1,0 +1,3 @@
+# Prompt for subsequent OpenCode / Astra sessions
+
+Continue implementing the Website Intelligence Extractor from the current repository state. Read `AGENTS.md`, `PROGRESS.md`, `docs/ROADMAP_AND_TESTS.md`, `docs/SECURITY_AND_LEGAL.md`, and `docs/DECISIONS.md` (if created). Identify the first incomplete milestone and its acceptance gates. Implement that milestone in small, testable changes, run typecheck/lint/unit/integration tests and a real fixture CLI smoke test, then update PROGRESS.md with commands and results. Do not skip security invariants, simulate passing tests, scrape third-party sites automatically, or publish anything. Stop only after delivering a tested milestone or identifying a specific blocker. Summarize how I can verify it locally.

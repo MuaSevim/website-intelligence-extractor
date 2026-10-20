@@ -1,0 +1,6 @@
+node_modules/
+dist/
+exports/
+artifacts/
+.env
+*.log
