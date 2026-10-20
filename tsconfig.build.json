@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "declaration": false, "sourceMap": false, "newLine": "lf" },
+  "include": ["apps/**/*.ts", "packages/**/*.ts", "fixtures/*.ts"],
+  "exclude": ["tests", "fixtures/client.ts"]
+}

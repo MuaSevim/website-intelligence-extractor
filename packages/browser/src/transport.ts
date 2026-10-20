@@ -5,7 +5,7 @@ export class FixtureTransport {
   bytes = 0;
   requests = 0;
   active = 0;
-  constructor(readonly origin: string, readonly budgets: Plan['budgets']) {}
+  constructor(readonly origin: string, readonly budgets: Plan['budgets'], readonly signal?: AbortSignal) {}
   async fetch(url: string, method: string): Promise<{ status: number; headers: Record<string, string>; body: Buffer }> {
     if (!fixtureRequestAllowed(url, this.origin, method)) throw new PolicyError('Request outside owned fixture policy');
     if (++this.requests > this.budgets.maxRequests || this.active >= 4) throw new Error('Request/concurrency budget exceeded');
@@ -13,7 +13,7 @@ export class FixtureTransport {
     try {
       return await new Promise((resolve, reject) => {
         const deadline = setTimeout(() => { reject(new Error('Response deadline exceeded')); req.destroy(); }, Math.min(5000, this.budgets.timeMs));
-        const req = request(url, { method, headers: { 'user-agent': 'WebsiteIntelligenceExtractor/0.1 (owned-fixture)' }, timeout: Math.min(5000, this.budgets.timeMs) }, res => {
+        const req = request(url, { method, signal: this.signal, headers: { 'user-agent': 'WebsiteIntelligenceExtractor/0.2 (owned-fixture)' }, timeout: Math.min(5000, this.budgets.timeMs) }, res => {
           const chunks: Buffer[] = []; let size = 0;
           res.on('data', (chunk: Buffer) => {
             size += chunk.length; this.bytes += chunk.length;

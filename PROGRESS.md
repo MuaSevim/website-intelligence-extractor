@@ -38,3 +38,47 @@
 - Windows-only verification so far; no cross-platform CI runs or publication. pnpm reported ESLint 9 deprecated; lint currently passes, upgrade remains maintenance work.
 - Earlier smoke directories remain as development artifacts. **Use `artifacts/m1-final.zip` as the verified deliverable.**
 - Next: M2 core coverage and self-authored SPA/CSS-heavy fixtures, including safe SVG handling and modern font tests. Stopped after M1 as requested.
+
+## Public development and npm alpha preparation — verified (2026-10-20)
+
+### Inspection and changes
+- Started from a clean Git working tree at `f749135`, with origin `https://github.com/MuaSevim/website-intelligence-extractor.git`. Preserved the existing M0/M1 implementation and MIT license (Muhammed Sevim, 2026).
+- Prepared the root npm package as `website-intelligence-extractor@0.2.0-alpha.0`: executable `site-extract` bin/shebang, Node >=22.14, MIT metadata, actual repository/homepage/issues URLs, narrow distributable allowlist. Internal packages remain private.
+- Added production compilation, LF executable output, explicit prepack build, and a real tarball/install/executable verification script. No install hook downloads a browser.
+- Added read-only GitHub Actions CI: Windows/Linux × Node 22.14/24, frozen dependencies, explicit Chromium installation, typecheck/lint/build/tests and package verification. Hosted jobs have not been run from this session; no push was performed.
+- Updated Windows setup/current features/limits/roadmap; added contributor/security guidance, schema notes, and bundled React license notice. Generated outputs, archives, dependencies and secret environment files remain excluded from Git; npm uses a positive file allowlist.
+
+### Packaging checks actually run
+- Pre-M2 preparation gate: typecheck/lint/build and all 29 existing tests passed. Initial local package installation and fixture smoke test passed.
+- Added runtime `css-tree` and `@xmldom/xmldom`; development React/esbuild/opentype tooling, type definitions and cross-spawn via `pnpm add`; lockfile updated. No global installation or publication.
+- Final `npm.cmd pack --dry-run` (PowerShell equivalent of `npm pack --dry-run`): passed, including prepack build. **19 files; 89.6 kB tarball / 281.8 kB unpacked**. Only runtime JS, required owned fixture bundle/OpenType asset, package metadata, README, LICENSE and THIRD-PARTY-NOTICES included. No source tests/maps, build scripts, development server executable, exports or artifacts.
+- Final `pnpm test:package`: passed. Created and installed a real local tarball in `artifacts/package-check-vOzQTs/consumer`; invoked installed executable help/version, public URL exit 3, static/SPA/CSS-heavy captures (exit 0), and blocked fixture (exit 4). Reopened exported ZIPs and validated manifest schemas/member references. Static installed-package ZIP: `artifacts/package-check-vOzQTs/consumer/capture.zip`.
+- `git ls-files dist artifacts exports node_modules`: empty. `git check-ignore` confirmed generated JS, capture ZIPs, exports, tarballs and `.env.local` are ignored. `git diff --check`: passed.
+- No npm publication, GitHub push, account authentication or third-party target extraction performed. Package-name availability is not claimed.
+
+## M2 — verified owned-fixture coverage (2026-10-20)
+
+### Delivered
+- Shared bounded registry for browser/supplemental responses, stylesheet text, original PNG/font assets and synchronized hash-deduplicated storage.
+- HTTP(S) responsive candidates and picture sources, capped lazy scrolling, computed background/mask/pseudo images; stylesheet-relative URLs and font-face declarations via bounded CSS AST traversal.
+- Inline/external SVG passive-subset sanitization with source/derived hashes; favicon, links, Open Graph and inert JSON-LD; observed computed colors and typography without fabricated role inference.
+- Bounded hydration quiet window, font-load diagnostics, cancellation of outstanding HTTP requests, partial diagnostics for unsupported/blocked assets.
+- Actual React SPA plus CSS-heavy fixtures; self-authored build-generated OpenType font (loaded successfully in Chromium). Declared expected URL/copy inventories and measured acceptance assertions.
+- Versioned export schema 1.1.0 and documented strict-consumer upgrade requirements.
+
+### Commands and results
+- `pnpm typecheck`: passed.
+- `pnpm lint`: passed.
+- `pnpm build`: passed (also rerun by final npm dry-run after setting LF production output).
+- Final `pnpm test`: **4 test files, 35 tests passed**, no unhandled errors; 24.59 seconds. Includes M0/M1 regressions, Chromium M2 fixtures, sanitized hostile SVG/DTD/malformed input, CSS reference resolution, blocked requests, byte limits, cancellation, archive hash integrity and exact CLI exit codes.
+- Measured declared fixture recall: static **3/3 assets, 5/5 copy blocks**; React SPA **1/1, 2/2**; CSS-heavy **7/7, 3/3**. All meet the fixture-specific >=95% asset / >=98% copy targets. This does not measure arbitrary websites or all rendered text.
+- `node dist/apps/cli/src/index.js --fixture --fixture-name spa --out artifacts/m2-spa-smoke`: passed, 1 resource and 8 findings.
+- Final `node dist/apps/cli/src/index.js --fixture --fixture-name css-heavy --out artifacts/m2-alpha-css`: passed, **8 resources and 26 findings**; ZIP at `artifacts/m2-alpha-css.zip`. Installed-package execution independently verified the same features.
+- Blocked fixture tests return partial status, preserve diagnostics and record no successful forbidden-destination response. Public mode remains disabled before browser startup.
+
+### Remaining limitations / next steps
+- Required network-level isolation for arbitrary public extraction is still unimplemented and untested; no claim of public-network readiness. Routing does not cover browser background egress.
+- PNG-only raster export; complex SVG/use reconstruction, data/blob srcset, nested CSS imports, hidden copy, shadow roots and viewport/dark variants remain deferred. Supplemental redirects are skipped with explicit diagnostics.
+- Passive SVG sanitization may remove styling/features and reports removals; it is not full-fidelity reconstruction. ZIP/body buffering remains bounded in-memory.
+- Local checks were on Windows. Review actual hosted CI results after pushing before claiming Linux/Node-matrix verification. Existing ESLint 9 deprecation remains maintenance work.
+- Next feature milestone: M3 asset semantics. Before an npm release, review hosted CI and remaining release/supply-chain gates and obtain explicit publish approval. A local Git commit records this verified work; nothing is pushed or published by this task.

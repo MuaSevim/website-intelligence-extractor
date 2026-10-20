@@ -11,3 +11,20 @@
 - For the bounded local slice, fflate assembles and round-trip verifies ZIPs in memory (20 MB uncompressed ceiling), and network bodies buffer at most 1 MB each at concurrency four. Streaming archive/staging storage is deferred and required before raising limits.
 - Output directories and ZIPs use exclusive creation. ZIP members come only from validated, generated paths, never target URL paths. Exported copy is plain text, not target HTML.
 - Success is relative to declared M1 scope, not complete coverage; unsupported modules are listed in every report. No inference scores or coverage percentages are fabricated.
+
+## Public development / alpha packaging
+
+- The existing root package is the npm distribution (`website-intelligence-extractor`, candidate `0.2.0-alpha.0`); workspace packages remain private. No workspace protocol dependencies appear in the published root metadata. Package name availability and publication are not assumed.
+- Keep the existing MIT license/copyright and use the actual Git remote in package metadata. Include the MIT notice for React/React DOM/Scheduler bundled only into the owned SPA fixture.
+- A narrow npm `files` allowlist includes executable runtime JS, required fixture bundle/font, README and licenses. Production compilation excludes tests/declarations/maps; old development outputs are excluded by the allowlist. Build outputs remain Git-ignored.
+- `prepack` builds the candidate; install has no browser-download lifecycle hook. `test:package` uses a real tarball and isolated local npm consumer, testing the generated executable shim on Windows and Unix. Cross-spawn is a development-only dependency for portable process invocation.
+- CI uses read-only repository permission and Windows/Linux × Node 22.14/24, installs Chromium explicitly, and runs typecheck/lint/build/tests plus the installed-package smoke check. No publish workflow or credentials are configured.
+
+## M2
+
+- Add css-tree for bounded stylesheet AST inspection and xmldom for non-executing SVG XML parsing. SVGs are rebuilt into a restrictive tag/attribute subset, never exported as original active documents. DTD/entity input and malformed XML are rejected, traversal is bounded, and removals are reported. Complex SVG reconstruction remains M3.
+- Add a shared request/resource registry with exact-origin policy, cached bounded observations and synchronized content-addressed writes. Supplemental resources use the same transport/budgets as browser observations; redirects are explicitly skipped in supplemental fetching.
+- A 250 ms DOM-quiet window (1.5-second ceiling), capped scrolling and bounded font readiness improve fixture hydration/lazy capture without indefinite network-idle waits. Capture cancellation also aborts outstanding Node HTTP requests.
+- Build a self-authored geometric OpenType font and React SPA bundle locally using development-only tooling. The distributed fixture code needs no React/opentype/esbuild runtime installation.
+- Schema 1.1.0 adds typed observation variants and explicit original/sanitized resource representation; old strict consumers must upgrade. See `docs/SCHEMA.md`.
+- Recall denominators are declared fixture assets and eligible semantic copy blocks. Decorative font glyph samples are not copy targets. Tests independently compare URL/text expectations to actual browser output; no open-web completeness is inferred.

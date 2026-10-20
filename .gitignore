@@ -3,4 +3,11 @@ dist/
 exports/
 artifacts/
 .env
+.env.*
+!.env.example
 *.log
+*.tgz
+*.zip
+coverage/
+.cache/
+*.tsbuildinfo

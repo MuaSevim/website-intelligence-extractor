@@ -28,13 +28,15 @@
 **Gate:** open generated ZIP; inspect image and copy files; manifest paths all resolve; no duplicate bytes for identical assets.
 
 ## M2 — Core coverage
-- [ ] Handle `srcset`, `<picture>`, lazy images, computed CSS backgrounds and pseudo-elements.
-- [ ] Capture and parse linked CSS text; extract `@font-face` references and font files when permitted.
-- [ ] Extract inline SVG and external SVG; collect icons/links/favicon/OG/JSON-LD data.
-- [ ] Sample computed typography and colors; role inference separately scored.
-- [ ] Create React SPA fixture and CSS-heavy fixture with expected-resource manifests.
+- [x] Handle HTTP(S) `srcset`, `<picture>`, bounded lazy images, computed CSS backgrounds and pseudo-elements (data/blob candidates deferred).
+- [x] Capture and parse linked CSS text; extract `@font-face` references and allowed fixture font files (nested CSS imports deferred).
+- [x] Extract passive-subset inline/external SVG; collect icons/links/favicon/OG/JSON-LD data. Removed SVG features produce diagnostics; complex reconstruction remains M3.
+- [x] Sample computed typography and colors; observations only, role inference deferred to M3.
+- [x] Create React SPA fixture and CSS-heavy fixture with expected-resource/copy manifests.
 
 **Gate:** fixture asset/text recall targets measured, no false 'complete' status when blocked.
+
+Measured on the declared owned-fixture manifests: static 3/3 assets and 5/5 copy blocks; SPA 1/1 and 2/2; CSS-heavy 7/7 and 3/3. All exported references/hash checks pass; blocked fixture returns partial status. These are fixture-specific measurements, not open-web coverage claims.
 
 ## M3 — Asset semantics
 - [ ] Standalone SVG `<symbol>/<use>` reconstruction with safe defs and cycle checks.

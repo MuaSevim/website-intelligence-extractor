@@ -1,10 +1,10 @@
-import { startFixture } from '../../../fixtures/server.js';
+import { startFixture, type FixtureName } from '../../../fixtures/server.js';
 import { captureFixture } from '../../../packages/browser/src/capture.js';
 import { prepareOutput, exportCapture } from '../../../packages/exporter/src/export.js';
 import type { Report } from '../../../packages/core/src/schemas.js';
-export async function runFixture(out?: string): Promise<number> {
+export async function runFixture(out?: string, name: FixtureName = 'static'): Promise<number> {
   const directory = await prepareOutput(out ?? `exports/fixture-${Date.now()}`);
-  const fixture = await startFixture(); const controller = new AbortController();
+  const fixture = await startFixture(name); const controller = new AbortController();
   const stop = () => controller.abort(); process.once('SIGINT', stop); process.once('SIGTERM', stop);
   try {
     const data = await captureFixture(fixture.origin, directory, controller.signal).catch((error: unknown) => ({

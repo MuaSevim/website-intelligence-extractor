@@ -1,7 +1,66 @@
 {
-  "name": "website-intelligence-extractor", "private": true, "version": "0.1.0",
-  "type": "module", "packageManager": "pnpm@12.14.0", "engines": { "node": ">=22.14" },
-  "scripts": { "build": "tsc -p tsconfig.json", "typecheck": "tsc -p tsconfig.json --noEmit", "lint": "eslint .", "test": "vitest run", "dev": "tsx apps/cli/src/index.ts", "fixture": "tsx fixtures/serve.ts" },
-  "devDependencies": { "@types/node": "^24.0.0", "typescript": "^5.9.0", "tsx": "^4.20.0", "vitest": "^3.2.0", "eslint": "^9.0.0", "typescript-eslint": "^8.0.0" },
-  "dependencies": { "zod": "^4.0.0", "ipaddr.js": "^2.2.0", "playwright": "^1.56.0", "fflate": "^0.8.2" }
+  "name": "website-intelligence-extractor",
+  "version": "0.2.0-alpha.0",
+  "description": "Local-first browser-observed website asset inventory CLI (owned-fixture alpha)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MuaSevim/website-intelligence-extractor.git"
+  },
+  "homepage": "https://github.com/MuaSevim/website-intelligence-extractor#readme",
+  "bugs": {
+    "url": "https://github.com/MuaSevim/website-intelligence-extractor/issues"
+  },
+  "bin": {
+    "site-extract": "dist/apps/cli/src/index.js"
+  },
+  "files": [
+    "dist/apps/cli/src/*.js",
+    "dist/packages/*/src/*.js",
+    "dist/fixtures/server.js",
+    "dist/fixtures/spa.js",
+    "dist/fixtures/fixture.otf",
+    "README.md",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.md"
+  ],
+  "type": "module",
+  "packageManager": "pnpm@12.14.0",
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:package": "node scripts/verify-package.mjs",
+    "dev": "tsx apps/cli/src/index.ts",
+    "fixture": "tsx fixtures/serve.ts",
+    "prepack": "pnpm build"
+  },
+  "devDependencies": {
+    "@types/css-tree": "^3.2.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "cross-spawn": "^7.0.6",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.0.0",
+    "opentype.js": "^2.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^3.2.0"
+  },
+  "dependencies": {
+    "@xmldom/xmldom": "^0.9.12",
+    "css-tree": "^3.2.1",
+    "fflate": "^0.8.2",
+    "ipaddr.js": "^2.2.0",
+    "playwright": "^1.56.0",
+    "zod": "^4.0.0"
+  }
 }
