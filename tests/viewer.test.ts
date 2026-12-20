@@ -67,7 +67,9 @@ it('control center renders hostile data inertly, shows assets, filters, and neve
     await page.waitForFunction(async () => { await document.fonts.ready; return [...document.fonts].some(f => f.status === 'loaded'); });
     expect(await page.locator('.spec-name').textContent()).toBe('OwnedFixture');
     expect(await page.evaluate(() => getComputedStyle(document.querySelector('.tsamp')!).letterSpacing)).not.toContain('url');
-    await page.locator('.sw-card').first().click(); expect(await page.locator('#toast').textContent()).toContain('copied');
+    await page.locator('.sw-card').first().click();
+    // The clipboard call is asynchronous and may be denied in headless CI; either way the user must get honest feedback.
+    await page.waitForFunction(() => { const t = document.getElementById('toast'); return !!t && !t.hidden && /copied|not available/.test(t.textContent ?? ''); });
     await page.goto(url + '#brand'); expect(await page.locator('.sec').count()).toBeGreaterThan(5); // legacy link still lands on the design board
     // Media tab: image loads from the local export under the CSP and the detail panel opens.
     await page.goto(url + '#media');

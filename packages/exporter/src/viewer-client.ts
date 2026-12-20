@@ -18,7 +18,7 @@ function showToast(m){toast.textContent=m;toast.hidden=false;clearTimeout(showTo
 function copyText(text,label){
   function done(){showToast((label||'Text')+' copied')}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fallback)}else fallback();
-  function fallback(){var t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.className='mono';document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){showToast('Copy not available here')}t.remove()}
+  function fallback(){var t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.className='mono';document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();if(ok)done();else showToast('Copy is not available in this browser context')}
 }
 function btn(text,fn,cls){var b=el('button',cls||'',text);b.type='button';b.addEventListener('click',fn);return b}
 function stat(n,l,tab){var b=el('button','card stat');b.type='button';add(b,el('div','n',n),el('div','l',l));b.addEventListener('click',function(){location.hash=tab});return b}
