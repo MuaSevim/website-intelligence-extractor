@@ -9,5 +9,5 @@ it('CLI help/version work, and input and public-policy failures have exact exit 
   expect((await run(['--version'])).stdout.trim()).toBe((JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }).version);
   await expect(run([])).rejects.toMatchObject({ code: 2 });
   await expect(run(['--unknown'])).rejects.toMatchObject({ code: 2 });
-  await expect(run(['https://public.invalid'])).rejects.toMatchObject({ code: 3 });
+  await expect(run(['http://127.0.0.1'])).rejects.toMatchObject({ code: 3 });
 });

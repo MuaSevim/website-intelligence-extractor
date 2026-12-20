@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
         node: ['22.14.0', '24']
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
@@ -27,3 +27,17 @@ jobs:
       - run: pnpm build
       - run: pnpm test
       - run: pnpm test:package
+  isolation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm isolation:build
+      - run: pnpm test:isolation
+      - run: pnpm audit --prod

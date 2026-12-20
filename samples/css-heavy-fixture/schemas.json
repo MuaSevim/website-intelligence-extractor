@@ -1,0 +1,2130 @@
+{
+  "ExecutionPlan": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "format": "uri"
+      },
+      "policy": {
+        "type": "string",
+        "enum": [
+          "public",
+          "owned-fixture"
+        ]
+      },
+      "budgets": {
+        "type": "object",
+        "properties": {
+          "timeMs": {
+            "default": 15000,
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 60000
+          },
+          "maxResponseBytes": {
+            "default": 1000000,
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 10000000
+          },
+          "maxTotalBytes": {
+            "default": 10000000,
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 50000000
+          },
+          "maxRequests": {
+            "default": 100,
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 500
+          },
+          "maxNodes": {
+            "default": 2000,
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 20000
+          },
+          "maxPages": {
+            "default": 1,
+            "type": "number",
+            "const": 1
+          },
+          "maxScroll": {
+            "default": 1800,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3000
+          }
+        },
+        "required": [
+          "timeMs",
+          "maxResponseBytes",
+          "maxTotalBytes",
+          "maxRequests",
+          "maxNodes",
+          "maxPages",
+          "maxScroll"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "url",
+      "policy",
+      "budgets"
+    ],
+    "additionalProperties": false
+  },
+  "Resource": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      },
+      "mimeType": {
+        "type": "string"
+      },
+      "bytes": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      },
+      "sha256": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "localPath": {
+        "type": "string",
+        "maxLength": 240,
+        "pattern": "^(?:[a-zA-Z0-9_-]+\\/)*[a-zA-Z0-9_-]+\\.[a-z0-9]+$"
+      },
+      "purpose": {
+        "type": "string",
+        "const": "screenshot"
+      },
+      "representation": {
+        "default": "original",
+        "type": "string",
+        "enum": [
+          "original",
+          "sanitized",
+          "rendered"
+        ]
+      },
+      "sourceSha256": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    },
+    "required": [
+      "id",
+      "url",
+      "mimeType",
+      "bytes",
+      "sha256",
+      "localPath",
+      "representation"
+    ],
+    "additionalProperties": false
+  },
+  "Finding": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "usages": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "pageUrl": {
+                  "type": "string"
+                },
+                "selector": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "viewport": {
+                  "type": "string",
+                  "enum": [
+                    "desktop",
+                    "mobile"
+                  ]
+                },
+                "colorScheme": {
+                  "type": "string",
+                  "enum": [
+                    "light",
+                    "dark"
+                  ]
+                },
+                "discovery": {
+                  "type": "string",
+                  "enum": [
+                    "network",
+                    "dom",
+                    "computed-style",
+                    "metadata"
+                  ]
+                }
+              },
+              "required": [
+                "pageUrl",
+                "discovery"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "roleHints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string"
+                },
+                "confidence": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "evidence": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "role",
+                "confidence",
+                "evidence"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "kind": {
+            "type": "string",
+            "const": "copy"
+          },
+          "text": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "region": {
+            "type": "string"
+          },
+          "consentCandidate": {
+            "type": "boolean"
+          },
+          "headingLevel": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          }
+        },
+        "required": [
+          "id",
+          "usages",
+          "kind",
+          "text",
+          "tag"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "usages": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "pageUrl": {
+                  "type": "string"
+                },
+                "selector": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "viewport": {
+                  "type": "string",
+                  "enum": [
+                    "desktop",
+                    "mobile"
+                  ]
+                },
+                "colorScheme": {
+                  "type": "string",
+                  "enum": [
+                    "light",
+                    "dark"
+                  ]
+                },
+                "discovery": {
+                  "type": "string",
+                  "enum": [
+                    "network",
+                    "dom",
+                    "computed-style",
+                    "metadata"
+                  ]
+                }
+              },
+              "required": [
+                "pageUrl",
+                "discovery"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "roleHints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string"
+                },
+                "confidence": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "evidence": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "role",
+                "confidence",
+                "evidence"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "kind": {
+            "type": "string",
+            "const": "image"
+          },
+          "url": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          },
+          "width": {
+            "type": "number",
+            "minimum": 0
+          },
+          "height": {
+            "type": "number",
+            "minimum": 0
+          },
+          "family": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "image",
+              "background",
+              "responsive",
+              "pseudo",
+              "icon",
+              "open-graph"
+            ]
+          },
+          "resourceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "usages",
+          "kind",
+          "url",
+          "alt",
+          "role"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "usages": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "pageUrl": {
+                  "type": "string"
+                },
+                "selector": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "viewport": {
+                  "type": "string",
+                  "enum": [
+                    "desktop",
+                    "mobile"
+                  ]
+                },
+                "colorScheme": {
+                  "type": "string",
+                  "enum": [
+                    "light",
+                    "dark"
+                  ]
+                },
+                "discovery": {
+                  "type": "string",
+                  "enum": [
+                    "network",
+                    "dom",
+                    "computed-style",
+                    "metadata"
+                  ]
+                }
+              },
+              "required": [
+                "pageUrl",
+                "discovery"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "roleHints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string"
+                },
+                "confidence": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "evidence": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "role",
+                "confidence",
+                "evidence"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "kind": {
+            "type": "string",
+            "const": "metadata"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "usages",
+          "kind",
+          "title",
+          "description"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "usages": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "pageUrl": {
+                  "type": "string"
+                },
+                "selector": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "viewport": {
+                  "type": "string",
+                  "enum": [
+                    "desktop",
+                    "mobile"
+                  ]
+                },
+                "colorScheme": {
+                  "type": "string",
+                  "enum": [
+                    "light",
+                    "dark"
+                  ]
+                },
+                "discovery": {
+                  "type": "string",
+                  "enum": [
+                    "network",
+                    "dom",
+                    "computed-style",
+                    "metadata"
+                  ]
+                }
+              },
+              "required": [
+                "pageUrl",
+                "discovery"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "roleHints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string"
+                },
+                "confidence": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "evidence": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "role",
+                "confidence",
+                "evidence"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "kind": {
+            "type": "string",
+            "const": "svg"
+          },
+          "resourceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "usages",
+          "kind",
+          "resourceId"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "usages": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "pageUrl": {
+                  "type": "string"
+                },
+                "selector": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "viewport": {
+                  "type": "string",
+                  "enum": [
+                    "desktop",
+                    "mobile"
+                  ]
+                },
+                "colorScheme": {
+                  "type": "string",
+                  "enum": [
+                    "light",
+                    "dark"
+                  ]
+                },
+                "discovery": {
+                  "type": "string",
+                  "enum": [
+                    "network",
+                    "dom",
+                    "computed-style",
+                    "metadata"
+                  ]
+                }
+              },
+              "required": [
+                "pageUrl",
+                "discovery"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "roleHints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string"
+                },
+                "confidence": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "evidence": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "role",
+                "confidence",
+                "evidence"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "kind": {
+            "type": "string",
+            "const": "font"
+          },
+          "url": {
+            "type": "string"
+          },
+          "family": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "string"
+          },
+          "style": {
+            "type": "string"
+          },
+          "resourceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "usages",
+          "kind",
+          "url",
+          "family",
+          "weight",
+          "style"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "usages": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "pageUrl": {
+                  "type": "string"
+                },
+                "selector": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "viewport": {
+                  "type": "string",
+                  "enum": [
+                    "desktop",
+                    "mobile"
+                  ]
+                },
+                "colorScheme": {
+                  "type": "string",
+                  "enum": [
+                    "light",
+                    "dark"
+                  ]
+                },
+                "discovery": {
+                  "type": "string",
+                  "enum": [
+                    "network",
+                    "dom",
+                    "computed-style",
+                    "metadata"
+                  ]
+                }
+              },
+              "required": [
+                "pageUrl",
+                "discovery"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "roleHints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string"
+                },
+                "confidence": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "evidence": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "role",
+                "confidence",
+                "evidence"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "kind": {
+            "type": "string",
+            "const": "style"
+          },
+          "color": {
+            "type": "string"
+          },
+          "backgroundColor": {
+            "type": "string"
+          },
+          "fontFamily": {
+            "type": "string"
+          },
+          "fontSize": {
+            "type": "string"
+          },
+          "fontWeight": {
+            "type": "string"
+          },
+          "lineHeight": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "usages",
+          "kind",
+          "color",
+          "backgroundColor",
+          "fontFamily",
+          "fontSize",
+          "fontWeight",
+          "lineHeight"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "usages": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "pageUrl": {
+                  "type": "string"
+                },
+                "selector": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "viewport": {
+                  "type": "string",
+                  "enum": [
+                    "desktop",
+                    "mobile"
+                  ]
+                },
+                "colorScheme": {
+                  "type": "string",
+                  "enum": [
+                    "light",
+                    "dark"
+                  ]
+                },
+                "discovery": {
+                  "type": "string",
+                  "enum": [
+                    "network",
+                    "dom",
+                    "computed-style",
+                    "metadata"
+                  ]
+                }
+              },
+              "required": [
+                "pageUrl",
+                "discovery"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "roleHints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string"
+                },
+                "confidence": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "evidence": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "role",
+                "confidence",
+                "evidence"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "kind": {
+            "type": "string",
+            "const": "link"
+          },
+          "url": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "usages",
+          "kind",
+          "url",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "usages": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "pageUrl": {
+                  "type": "string"
+                },
+                "selector": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "viewport": {
+                  "type": "string",
+                  "enum": [
+                    "desktop",
+                    "mobile"
+                  ]
+                },
+                "colorScheme": {
+                  "type": "string",
+                  "enum": [
+                    "light",
+                    "dark"
+                  ]
+                },
+                "discovery": {
+                  "type": "string",
+                  "enum": [
+                    "network",
+                    "dom",
+                    "computed-style",
+                    "metadata"
+                  ]
+                }
+              },
+              "required": [
+                "pageUrl",
+                "discovery"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "roleHints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string"
+                },
+                "confidence": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "evidence": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "role",
+                "confidence",
+                "evidence"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "kind": {
+            "type": "string",
+            "const": "structured-metadata"
+          },
+          "openGraph": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "jsonLd": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "usages",
+          "kind",
+          "openGraph",
+          "jsonLd"
+        ],
+        "additionalProperties": false
+      }
+    ]
+  },
+  "ExportManifest": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "schemaVersion": {
+        "type": "string",
+        "const": "1.2.0"
+      },
+      "sourceUrl": {
+        "type": "string"
+      },
+      "capturedAt": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+      },
+      "resources": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "mimeType": {
+              "type": "string"
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "localPath": {
+              "type": "string",
+              "maxLength": 240,
+              "pattern": "^(?:[a-zA-Z0-9_-]+\\/)*[a-zA-Z0-9_-]+\\.[a-z0-9]+$"
+            },
+            "purpose": {
+              "type": "string",
+              "const": "screenshot"
+            },
+            "representation": {
+              "default": "original",
+              "type": "string",
+              "enum": [
+                "original",
+                "sanitized",
+                "rendered"
+              ]
+            },
+            "sourceSha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "id",
+            "url",
+            "mimeType",
+            "bytes",
+            "sha256",
+            "localPath",
+            "representation"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "findings": {
+        "type": "array",
+        "items": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "usages": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "pageUrl": {
+                        "type": "string"
+                      },
+                      "selector": {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "viewport": {
+                        "type": "string",
+                        "enum": [
+                          "desktop",
+                          "mobile"
+                        ]
+                      },
+                      "colorScheme": {
+                        "type": "string",
+                        "enum": [
+                          "light",
+                          "dark"
+                        ]
+                      },
+                      "discovery": {
+                        "type": "string",
+                        "enum": [
+                          "network",
+                          "dom",
+                          "computed-style",
+                          "metadata"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "pageUrl",
+                      "discovery"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "roleHints": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "role": {
+                        "type": "string"
+                      },
+                      "confidence": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "evidence": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "role",
+                      "confidence",
+                      "evidence"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "kind": {
+                  "type": "string",
+                  "const": "copy"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "tag": {
+                  "type": "string"
+                },
+                "hidden": {
+                  "type": "boolean"
+                },
+                "region": {
+                  "type": "string"
+                },
+                "consentCandidate": {
+                  "type": "boolean"
+                },
+                "headingLevel": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 6
+                }
+              },
+              "required": [
+                "id",
+                "usages",
+                "kind",
+                "text",
+                "tag"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "usages": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "pageUrl": {
+                        "type": "string"
+                      },
+                      "selector": {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "viewport": {
+                        "type": "string",
+                        "enum": [
+                          "desktop",
+                          "mobile"
+                        ]
+                      },
+                      "colorScheme": {
+                        "type": "string",
+                        "enum": [
+                          "light",
+                          "dark"
+                        ]
+                      },
+                      "discovery": {
+                        "type": "string",
+                        "enum": [
+                          "network",
+                          "dom",
+                          "computed-style",
+                          "metadata"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "pageUrl",
+                      "discovery"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "roleHints": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "role": {
+                        "type": "string"
+                      },
+                      "confidence": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "evidence": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "role",
+                      "confidence",
+                      "evidence"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "kind": {
+                  "type": "string",
+                  "const": "image"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "alt": {
+                  "type": "string"
+                },
+                "width": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "height": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "family": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "image",
+                    "background",
+                    "responsive",
+                    "pseudo",
+                    "icon",
+                    "open-graph"
+                  ]
+                },
+                "resourceId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "usages",
+                "kind",
+                "url",
+                "alt",
+                "role"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "usages": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "pageUrl": {
+                        "type": "string"
+                      },
+                      "selector": {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "viewport": {
+                        "type": "string",
+                        "enum": [
+                          "desktop",
+                          "mobile"
+                        ]
+                      },
+                      "colorScheme": {
+                        "type": "string",
+                        "enum": [
+                          "light",
+                          "dark"
+                        ]
+                      },
+                      "discovery": {
+                        "type": "string",
+                        "enum": [
+                          "network",
+                          "dom",
+                          "computed-style",
+                          "metadata"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "pageUrl",
+                      "discovery"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "roleHints": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "role": {
+                        "type": "string"
+                      },
+                      "confidence": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "evidence": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "role",
+                      "confidence",
+                      "evidence"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "kind": {
+                  "type": "string",
+                  "const": "metadata"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "usages",
+                "kind",
+                "title",
+                "description"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "usages": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "pageUrl": {
+                        "type": "string"
+                      },
+                      "selector": {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "viewport": {
+                        "type": "string",
+                        "enum": [
+                          "desktop",
+                          "mobile"
+                        ]
+                      },
+                      "colorScheme": {
+                        "type": "string",
+                        "enum": [
+                          "light",
+                          "dark"
+                        ]
+                      },
+                      "discovery": {
+                        "type": "string",
+                        "enum": [
+                          "network",
+                          "dom",
+                          "computed-style",
+                          "metadata"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "pageUrl",
+                      "discovery"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "roleHints": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "role": {
+                        "type": "string"
+                      },
+                      "confidence": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "evidence": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "role",
+                      "confidence",
+                      "evidence"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "kind": {
+                  "type": "string",
+                  "const": "svg"
+                },
+                "resourceId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "usages",
+                "kind",
+                "resourceId"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "usages": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "pageUrl": {
+                        "type": "string"
+                      },
+                      "selector": {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "viewport": {
+                        "type": "string",
+                        "enum": [
+                          "desktop",
+                          "mobile"
+                        ]
+                      },
+                      "colorScheme": {
+                        "type": "string",
+                        "enum": [
+                          "light",
+                          "dark"
+                        ]
+                      },
+                      "discovery": {
+                        "type": "string",
+                        "enum": [
+                          "network",
+                          "dom",
+                          "computed-style",
+                          "metadata"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "pageUrl",
+                      "discovery"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "roleHints": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "role": {
+                        "type": "string"
+                      },
+                      "confidence": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "evidence": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "role",
+                      "confidence",
+                      "evidence"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "kind": {
+                  "type": "string",
+                  "const": "font"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "family": {
+                  "type": "string"
+                },
+                "weight": {
+                  "type": "string"
+                },
+                "style": {
+                  "type": "string"
+                },
+                "resourceId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "usages",
+                "kind",
+                "url",
+                "family",
+                "weight",
+                "style"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "usages": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "pageUrl": {
+                        "type": "string"
+                      },
+                      "selector": {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "viewport": {
+                        "type": "string",
+                        "enum": [
+                          "desktop",
+                          "mobile"
+                        ]
+                      },
+                      "colorScheme": {
+                        "type": "string",
+                        "enum": [
+                          "light",
+                          "dark"
+                        ]
+                      },
+                      "discovery": {
+                        "type": "string",
+                        "enum": [
+                          "network",
+                          "dom",
+                          "computed-style",
+                          "metadata"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "pageUrl",
+                      "discovery"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "roleHints": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "role": {
+                        "type": "string"
+                      },
+                      "confidence": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "evidence": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "role",
+                      "confidence",
+                      "evidence"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "kind": {
+                  "type": "string",
+                  "const": "style"
+                },
+                "color": {
+                  "type": "string"
+                },
+                "backgroundColor": {
+                  "type": "string"
+                },
+                "fontFamily": {
+                  "type": "string"
+                },
+                "fontSize": {
+                  "type": "string"
+                },
+                "fontWeight": {
+                  "type": "string"
+                },
+                "lineHeight": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "usages",
+                "kind",
+                "color",
+                "backgroundColor",
+                "fontFamily",
+                "fontSize",
+                "fontWeight",
+                "lineHeight"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "usages": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "pageUrl": {
+                        "type": "string"
+                      },
+                      "selector": {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "viewport": {
+                        "type": "string",
+                        "enum": [
+                          "desktop",
+                          "mobile"
+                        ]
+                      },
+                      "colorScheme": {
+                        "type": "string",
+                        "enum": [
+                          "light",
+                          "dark"
+                        ]
+                      },
+                      "discovery": {
+                        "type": "string",
+                        "enum": [
+                          "network",
+                          "dom",
+                          "computed-style",
+                          "metadata"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "pageUrl",
+                      "discovery"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "roleHints": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "role": {
+                        "type": "string"
+                      },
+                      "confidence": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "evidence": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "role",
+                      "confidence",
+                      "evidence"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "kind": {
+                  "type": "string",
+                  "const": "link"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "usages",
+                "kind",
+                "url",
+                "text"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "usages": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "pageUrl": {
+                        "type": "string"
+                      },
+                      "selector": {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "viewport": {
+                        "type": "string",
+                        "enum": [
+                          "desktop",
+                          "mobile"
+                        ]
+                      },
+                      "colorScheme": {
+                        "type": "string",
+                        "enum": [
+                          "light",
+                          "dark"
+                        ]
+                      },
+                      "discovery": {
+                        "type": "string",
+                        "enum": [
+                          "network",
+                          "dom",
+                          "computed-style",
+                          "metadata"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "pageUrl",
+                      "discovery"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "roleHints": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "role": {
+                        "type": "string"
+                      },
+                      "confidence": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "evidence": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "role",
+                      "confidence",
+                      "evidence"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "kind": {
+                  "type": "string",
+                  "const": "structured-metadata"
+                },
+                "openGraph": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "jsonLd": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "usages",
+                "kind",
+                "openGraph",
+                "jsonLd"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "pages": {
+        "maxItems": 5,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "success",
+                "partial",
+                "failed"
+              ]
+            },
+            "resources": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "findings": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "url",
+            "status",
+            "resources",
+            "findings"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 240,
+          "pattern": "^(?:[a-zA-Z0-9_-]+\\/)*[a-zA-Z0-9_-]+\\.[a-z0-9]+$"
+        }
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "sourceUrl",
+      "capturedAt",
+      "resources",
+      "findings",
+      "files"
+    ],
+    "additionalProperties": false
+  },
+  "Diagnostics": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "success",
+          "partial",
+          "failed"
+        ]
+      },
+      "entries": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "phase": {
+              "type": "string",
+              "enum": [
+                "policy",
+                "capture",
+                "inspect",
+                "export"
+              ]
+            },
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "severity": {
+              "type": "string",
+              "enum": [
+                "warning",
+                "error"
+              ]
+            }
+          },
+          "required": [
+            "phase",
+            "code",
+            "message",
+            "severity"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "requests": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "method": {
+              "type": "string"
+            },
+            "status": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "outcome": {
+              "type": "string",
+              "enum": [
+                "received",
+                "blocked"
+              ]
+            }
+          },
+          "required": [
+            "url",
+            "method",
+            "bytes",
+            "outcome"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "unsupported": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "counts": {
+        "type": "object",
+        "properties": {
+          "resources": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "findings": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "resources",
+          "findings"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "status",
+      "entries",
+      "requests",
+      "unsupported",
+      "counts"
+    ],
+    "additionalProperties": false
+  }
+}

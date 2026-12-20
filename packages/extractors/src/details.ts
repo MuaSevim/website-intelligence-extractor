@@ -18,16 +18,32 @@ export async function inspectDetails(page: Page, limit: number) {
       if (/data:|blob:/i.test(value)) { truncated = true; return; }
       for (const candidate of value.split(',').slice(0, 20)) add(candidate.trim().split(/\s+/)[0] ?? null, 'responsive', selector);
     }
-    const walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_ELEMENT);
-    let node: Node | null; let count = 0;
-    while (count++ < max && (node = walker.nextNode())) {
+    const walkers = [document.createTreeWalker(document.documentElement, NodeFilter.SHOW_ELEMENT)];
+    let count = 0;
+    while (count++ < max && walkers.length) {
+      const node = walkers.at(-1)!.nextNode(); if (!node) { walkers.pop(); continue; }
       const el = node as Element; const selector = `${el.localName}:observation(${count})`;
+      if (el.shadowRoot) walkers.push(document.createTreeWalker(el.shadowRoot, NodeFilter.SHOW_ELEMENT));
       if (el instanceof HTMLImageElement) { add(el.currentSrc || el.src, 'image', selector); srcset(el.srcset, selector); }
       if (el instanceof HTMLSourceElement) { srcset(el.srcset, selector); }
       if (el instanceof HTMLLinkElement && /(?:^|\s)(?:icon|apple-touch-icon)(?:\s|$)/.test(el.rel)) add(el.href, 'icon', selector);
       if (el instanceof HTMLMetaElement && el.getAttribute('property') === 'og:image') add(el.content, 'open-graph', selector);
       if (el instanceof HTMLAnchorElement && links.length < 200) links.push({ url: el.href, text: el.textContent?.trim().slice(0, 1000) ?? '' });
-      if (el instanceof SVGSVGElement && svgs.length < 50) { if (el.outerHTML.length <= 64000) svgs.push(el.hasAttribute('xmlns') ? el.outerHTML : el.outerHTML.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')); else truncated = true; }
+      if (el instanceof SVGSVGElement && svgs.length < 50) {
+        const clone = el.cloneNode(true) as SVGSVGElement; clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        const root = el.getRootNode() as Document | ShadowRoot;
+        const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+        const queue = Array.from(clone.querySelectorAll('use')).map(use => use.getAttribute('href') ?? use.getAttribute('xlink:href') ?? '');
+        const seenRefs = new Set<string>();
+        for (let index = 0; index < queue.length && index < 100; index++) {
+          const href = queue[index]!; if (!href.startsWith('#') || seenRefs.has(href)) continue; seenRefs.add(href);
+          if (clone.querySelector(`[id="${CSS.escape(href.slice(1))}"]`)) continue;
+          const target = root.getElementById(href.slice(1));
+          if (target) { const item = target.cloneNode(true) as Element; defs.appendChild(item); for (const use of item.querySelectorAll('use')) queue.push(use.getAttribute('href') ?? use.getAttribute('xlink:href') ?? ''); }
+        }
+        if (defs.childNodes.length) clone.appendChild(defs);
+        if (clone.outerHTML.length <= 64000) svgs.push(clone.outerHTML); else truncated = true;
+      }
       if (!(el instanceof HTMLElement) || !el.getClientRects().length) continue;
       for (const pseudo of [null, '::before', '::after']) {
         const style = getComputedStyle(el, pseudo);

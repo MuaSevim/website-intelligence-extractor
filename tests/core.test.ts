@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { Budgets, ExecutionPlan, ExportManifest, Finding, jsonSchemas } from '../packages/core/src/schemas.js';
-import { fixtureRequestAllowed, isPublicAddress, parseTarget, redactUrl, requirePublicEnforcement, safePath } from '../packages/core/src/policy.js';
+import { fixtureRequestAllowed, isPublicAddress, parseTarget, redactUrl, safePath } from '../packages/core/src/policy.js';
 import { startFixture, pixel } from '../fixtures/server.js';
 describe('policy', () => {
   it.each(['127.0.0.1', '10.0.0.1', '172.16.0.1', '192.168.0.1', '169.254.169.254', '::1', 'fc00::1', 'fe80::1', '::ffff:127.0.0.1', '224.0.0.1', '0.0.0.0'])('rejects special address %s', ip => expect(isPublicAddress(ip)).toBe(false));
-  it('fails closed even for public destinations', () => { expect(isPublicAddress('8.8.8.8')).toBe(true); expect(() => requirePublicEnforcement('https://public.invalid')).toThrow('disabled'); });
+  it('classifies public addresses without treating private aliases as public', () => { expect(isPublicAddress('8.8.8.8')).toBe(true); expect(isPublicAddress('::ffff:10.0.0.1')).toBe(false); });
   it.each(['file:///etc/passwd', 'ftp://host/', 'https://user:password@host'])('rejects target %s', url => expect(() => parseTarget(url)).toThrow());
   it('restricts every fixture request to exact origin and safe methods', () => {
     const origin = 'http://127.0.0.1:1234';

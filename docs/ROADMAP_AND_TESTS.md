@@ -39,30 +39,30 @@
 Measured on the declared owned-fixture manifests: static 3/3 assets and 5/5 copy blocks; SPA 1/1 and 2/2; CSS-heavy 7/7 and 3/3. All exported references/hash checks pass; blocked fixture returns partial status. These are fixture-specific measurements, not open-web coverage claims.
 
 ## M3 — Asset semantics
-- [ ] Standalone SVG `<symbol>/<use>` reconstruction with safe defs and cycle checks.
-- [ ] Open Shadow DOM recursion, viewport variants and dark-mode option.
-- [ ] Brand logo ranking with auditable evidence.
-- [ ] Responsive image families and optional perceptual clustering.
-- [ ] Better semantic copy grouping, consent/banner segregation and meaningful filenames.
+- [x] Bounded SVG `<symbol>/<use>` reconstruction with safe defs and cycle checks; arbitrary cross-file graphs remain limited.
+- [x] Open Shadow DOM recursion, desktop/mobile viewport selection and dark-mode option.
+- [x] Brand logo candidate scoring with auditable evidence.
+- [x] Responsive source families; optional perceptual clustering deferred.
+- [x] Copy regions/hidden flags, consent-candidate segregation and descriptive content-deduplicated filenames.
 
 **Gate:** hard fixtures (sprites, responsive, shadow DOM) pass expected assertions.
 
 ## M4 — Viewer and crawl
-- [ ] Generate offline asset explorer with search, category filtering, palette/swatches and provenance.
-- [ ] Add screenshots/reference output.
-- [ ] Implement sitemap-assisted bounded crawl, robots and rate limits.
-- [ ] Deduplicate shared global copy across pages and capture navigation graph.
-- [ ] Validate site-level report and per-page summaries.
+- [x] Generate offline inventory search across categories/styles/provenance with inert rendering and strict CSP. Dedicated palette visualizations remain polish work.
+- [x] Add optional viewport screenshot/reference output.
+- [x] Implement same-origin URL-set sitemap-assisted bounded crawl, robots and serialized rate limits; nested sitemap indexes deferred.
+- [x] Deduplicate shared global copy/assets across pages and capture navigation graph.
+- [x] Validate site-level report and per-page summaries on owned fixtures.
 
 **Gate:** exported offline viewer displays sanitized artifacts and never executes injected payloads; crawler stays within scope and budgets.
 
 ## M5 — Release-ready v1.0
-- [ ] Stable versioned schemas, compatibility docs and plugin contracts.
-- [ ] Test on Windows/macOS/Linux; Node supported versions.
-- [ ] Run dependency/supply-chain audit, add SECURITY.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md as appropriate.
-- [ ] Add full chosen LICENSE, package metadata, sample exports only from owned fixtures.
+- [x] Versioned schemas and compatibility policy (`docs/SCHEMA.md`); no stable plugin API is promised — see `docs/PLUGIN_CONTRACTS.md`.
+- [ ] Test on Windows/macOS/Linux; Node supported versions. Windows local pass only; CI matrix (Linux/Windows/macOS × Node 22.14/24) is configured but **not yet run on GitHub**.
+- [x] Dependency audit (`pnpm audit`, incl. dev: clean, with `vite`/`semver` overrides), SECURITY.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md.
+- [x] MIT LICENSE, package metadata, sample export from an owned fixture (`samples/css-heavy-fixture`).
 - [ ] Publish pre-release to npm only after explicit user approval; verify npx and README commands.
-- [ ] Set OIDC trusted publishing and protections; version/release notes.
+- [~] Manual-dispatch `release.yml` (OIDC + provenance, protected environment) and CHANGELOG written; trusted publisher and environment must still be configured on npm/GitHub by the maintainer.
 
 **Gate:** clean-machine install+run, safe CI tests, validated package tarball; user approves publication.
 

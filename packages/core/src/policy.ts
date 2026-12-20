@@ -9,10 +9,6 @@ export function parseTarget(input: string): URL {
 export function isPublicAddress(input: string): boolean {
   try { const address = ipaddr.process(input.replace(/^\[|\]$/g, '')); return address.range() === 'unicast'; } catch { return false; }
 }
-export function requirePublicEnforcement(input: string): never {
-  parseTarget(input);
-  throw new PolicyError('Public extraction disabled: verified network-level egress enforcement is not installed. Use --fixture for the owned local fixture.');
-}
 export function fixtureRequestAllowed(input: string, origin: string, method: string): boolean {
   try { const url = parseTarget(input); return url.origin === origin && ['GET', 'HEAD'].includes(method); } catch { return false; }
 }

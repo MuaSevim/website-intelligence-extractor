@@ -1,7 +1,7 @@
 {
   "name": "website-intelligence-extractor",
-  "version": "0.2.0-alpha.0",
-  "description": "Local-first browser-observed website asset inventory CLI (owned-fixture alpha)",
+  "version": "0.3.0-alpha.0",
+  "description": "Isolated browser asset inventory CLI with provenance, bounded crawling and offline exports",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -17,6 +17,7 @@
   "files": [
     "dist/apps/cli/src/*.js",
     "dist/packages/*/src/*.js",
+    "dist/packages/browser/src/seccomp.json",
     "dist/fixtures/server.js",
     "dist/fixtures/spa.js",
     "dist/fixtures/fixture.otf",
@@ -35,6 +36,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:package": "node scripts/verify-package.mjs",
+    "isolation:build": "pnpm build && node scripts/build-isolation.mjs",
+    "test:isolation": "node scripts/verify-isolation.mjs",
     "dev": "tsx apps/cli/src/index.ts",
     "fixture": "tsx fixtures/serve.ts",
     "prepack": "pnpm build"
@@ -44,16 +47,16 @@
     "@types/node": "^24.0.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "cross-spawn": "^7.0.6",
+    "cross-spawn": "^7.1.2",
     "esbuild": "^0.28.2",
-    "eslint": "^9.0.0",
+    "eslint": "^9.39.5",
     "opentype.js": "^2.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tsx": "^4.20.0",
     "typescript": "^5.9.0",
-    "typescript-eslint": "^8.0.0",
-    "vitest": "^3.2.0"
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^4.1.12"
   },
   "dependencies": {
     "@xmldom/xmldom": "^0.9.12",
@@ -61,6 +64,7 @@
     "fflate": "^0.8.2",
     "ipaddr.js": "^2.2.0",
     "playwright": "^1.56.0",
+    "robots-parser": "^3.0.1",
     "zod": "^4.0.0"
   }
 }

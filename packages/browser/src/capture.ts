@@ -4,14 +4,29 @@ import { redactUrl } from '../../core/src/policy.js';
 import { inspect } from '../../extractors/src/inspect.js';
 import { inspectDetails } from '../../extractors/src/details.js';
 import { inspectCss } from '../../extractors/src/css.js';
+import { externalSvgReferences } from '../../extractors/src/svg.js';
 import { FixtureTransport } from './transport.js';
 import { Registry } from './registry.js';
+import type { Transport } from './network.js';
 
 export async function captureFixture(origin: string, directory: string, signal?: AbortSignal) {
-  const plan = ExecutionPlan.parse({ url: origin, policy: 'owned-fixture', budgets: {} });
+  return capturePage(origin, directory, { signal });
+}
+export interface CaptureOptions {
+  signal?: AbortSignal;
+  transport?: Transport;
+  viewport?: 'desktop' | 'mobile';
+  colorScheme?: 'light' | 'dark';
+  policy?: 'public' | 'owned-fixture';
+  screenshot?: boolean;
+}
+/** Public callers must invoke this only inside the network-none worker. */
+export async function capturePage(origin: string, directory: string, options: CaptureOptions = {}) {
+  const signal = options.signal;
+  const plan = ExecutionPlan.parse({ url: origin, policy: options.policy ?? 'owned-fixture', budgets: {} });
   const controller = new AbortController();
-  const report: Report = { status: 'success', entries: [], requests: [], counts: { resources: 0, findings: 0 }, unsupported: ['public-network capture', 'non-PNG raster export', 'complex SVG/use reconstruction', 'data/blob srcset', 'hidden text', 'shadow DOM', 'palette role inference', 'viewer', 'crawl'] };
-  const registry = new Registry(directory, new FixtureTransport(origin, plan.budgets, controller.signal), report);
+  const report: Report = { status: 'success', entries: [], requests: [], counts: { resources: 0, findings: 0 }, unsupported: ['arbitrary cross-file SVG dependency graphs', 'data/blob srcset', 'closed Shadow DOM', 'perceptual image clustering', 'palette role inference'] };
+  const registry = new Registry(directory, options.transport ?? new FixtureTransport(origin, plan.budgets, controller.signal), report);
   let findings: FindingRecord[] = [];
   const pending = new Set<Promise<void>>();
   const browser = await chromium.launch({ headless: true, chromiumSandbox: true, timeout: plan.budgets.timeMs });
@@ -19,7 +34,7 @@ export async function captureFixture(origin: string, directory: string, signal?:
   const timer = setTimeout(stop, plan.budgets.timeMs); signal?.addEventListener('abort', stop, { once: true });
   try {
     signal?.throwIfAborted();
-    const context = await browser.newContext({ acceptDownloads: false, serviceWorkers: 'block', permissions: [], viewport: { width: 1280, height: 800 } });
+    const context = await browser.newContext({ acceptDownloads: false, serviceWorkers: 'block', permissions: [], colorScheme: options.colorScheme ?? 'light', viewport: options.viewport === 'mobile' ? { width: 390, height: 844 } : { width: 1280, height: 800 } });
     await context.routeWebSocket('**/*', socket => socket.close());
     const page = await context.newPage();
     context.on('page', popup => { if (popup !== page) void popup.close(); });
@@ -38,6 +53,11 @@ export async function captureFixture(origin: string, directory: string, signal?:
       pending.add(task); void task.finally(() => pending.delete(task)); return task;
     });
     await page.goto(origin, { waitUntil: 'load', timeout: plan.budgets.timeMs });
+    const protection = await page.evaluate(() => {
+      const sample = (document.title + ' ' + (document.body?.innerText ?? '').slice(0, 2000)).toLowerCase();
+      return /verify (?:that )?you are human|checking your browser|access denied|complete the captcha/.test(sample);
+    });
+    if (protection) throw new Error('Target protection/challenge detected; capture stopped');
     // A bounded quiet window catches hydration without waiting on networkidle indefinitely.
     await page.evaluate(() => new Promise<void>(resolve => {
       let quiet: ReturnType<typeof setTimeout>;
@@ -74,14 +94,31 @@ export async function captureFixture(origin: string, directory: string, signal?:
       catch (error) { registry.warn('ASSET_SKIPPED', error instanceof Error ? error.message : 'Asset request failed'); }
     }
     for (const svg of details.svgs) {
-      try { const resource = await registry.store(pageUrl, Buffer.from(svg), 'image/svg+xml'); if (resource) findings.push({ id: '', kind: 'svg', resourceId: resource.id, usages: [{ pageUrl, discovery: 'dom' }] }); }
+      try {
+        const external = new Map<string, string>();
+        for (const source of externalSvgReferences(svg).slice(0, 8)) {
+          const response = await registry.fetch(new URL(source, page.url()).href);
+          if (response.status === 200) external.set(source, response.body.toString());
+        }
+        const resource = await registry.store(pageUrl, Buffer.from(svg), 'image/svg+xml', external);
+        if (resource) findings.push({ id: '', kind: 'svg', resourceId: resource.id, usages: [{ pageUrl, discovery: 'dom' }] });
+      }
       catch { registry.warn('SVG_SKIPPED', 'Inline SVG rejected by passive-subset sanitizer'); }
     }
     for (const finding of findings) if (finding.kind === 'image' || finding.kind === 'font') {
       const resource = registry.resources.find(r => r.url === finding.url);
       if (resource) finding.resourceId = resource.id; else registry.warn('ASSET_NOT_STORED', `Asset unavailable or unsupported: ${finding.url}`);
     }
-    findings.forEach((finding, i) => { finding.id = `finding_${i}`; });
+    findings.forEach((finding, i) => {
+      finding.id = `finding_${i}`;
+      for (const usage of finding.usages) { usage.viewport = options.viewport ?? 'desktop'; usage.colorScheme = options.colorScheme ?? 'light'; }
+      if (finding.kind === 'image' && finding.role === 'responsive') finding.family = `${pageUrl}#${finding.usages[0]?.selector ?? 'responsive'}`;
+    });
+    if (options.screenshot) {
+      const bytes = await page.screenshot({ type: 'png', fullPage: false, animations: 'disabled', timeout: 5000 });
+      if (bytes.length > plan.budgets.maxResponseBytes) registry.warn('SCREENSHOT_LIMIT', 'Viewport screenshot exceeded the per-file budget');
+      else { const resource = await registry.store(pageUrl, bytes, 'image/png'); if (resource) { resource.purpose = 'screenshot'; resource.representation = 'rendered'; } }
+    }
   } catch (error) {
     report.entries.push({ phase: 'capture', code: 'CAPTURE_FAILED', severity: 'error', message: signal?.aborted ? 'Capture cancelled' : error instanceof Error ? error.message : 'Capture failed' });
   } finally {

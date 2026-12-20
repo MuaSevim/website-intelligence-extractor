@@ -14,7 +14,7 @@ function run(args, cwd = process.cwd()) {
 mkdirSync('artifacts', { recursive: true });
 const root = mkdtempSync(resolve('artifacts/package-check-'));
 const dry = JSON.parse(run(['pack', '--dry-run', '--json', '--ignore-scripts']))[0];
-const allowed = /^(package\.json|README\.md|LICENSE|THIRD-PARTY-NOTICES\.md|dist\/(apps\/cli\/src\/[^/]+\.js|packages\/[^/]+\/src\/[^/]+\.js|fixtures\/(server\.js|spa\.js|fixture\.otf)))$/;
+const allowed = /^(package\.json|README\.md|LICENSE|THIRD-PARTY-NOTICES\.md|dist\/(apps\/cli\/src\/[^/]+\.js|packages\/[^/]+\/src\/[^/]+\.js|packages\/browser\/src\/seccomp\.json|fixtures\/(server\.js|spa\.js|fixture\.otf)))$/;
 for (const file of dry.files) assert.match(file.path, allowed, `Unexpected package member: ${file.path}`);
 assert(dry.files.some(file => file.path === 'dist/apps/cli/src/index.js'));
 const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
@@ -26,12 +26,14 @@ const packed = JSON.parse(run(['pack', '--json', '--ignore-scripts', '--pack-des
 const consumer = join(root, 'consumer'); mkdirSync(consumer);
 writeFileSync(join(consumer, 'package.json'), JSON.stringify({ name: 'local-cli-verification', private: true, version: '1.0.0' }));
 const tarball = join(root, packed.filename);
-run(['install', '--ignore-scripts', '--no-audit', '--no-fund', tarball], consumer);
+// Pin the consumer to the checkout's Playwright so provisioned browser binaries match (a floating range could resolve to a newer release).
+const playwrightVersion = JSON.parse(readFileSync('node_modules/playwright/package.json', 'utf8')).version;
+run(['install', '--ignore-scripts', '--no-audit', '--no-fund', tarball, `playwright@${playwrightVersion}`], consumer);
 const bin = join(consumer, 'node_modules', '.bin', process.platform === 'win32' ? 'site-extract.cmd' : 'site-extract');
 function cli(args) { return spawn.sync(bin, args, { cwd: consumer, encoding: 'utf8' }); }
 assert.equal(cli(['--help']).status, 0);
 assert.equal(cli(['--version']).stdout.trim(), manifest.version);
-assert.equal(cli(['https://public.invalid']).status, 3);
+assert.equal(cli(['http://127.0.0.1']).status, 3);
 const capture = cli(['--fixture', '--out', 'capture']);
 assert.equal(capture.status, 0, capture.stderr + capture.stdout);
 const zip = unzipSync(readFileSync(join(consumer, 'capture.zip')));

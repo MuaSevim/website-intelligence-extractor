@@ -1,0 +1,16 @@
+import spawn from 'cross-spawn';
+import { copyFileSync, mkdirSync, mkdtempSync, renameSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+const status = spawn.sync('docker', ['info'], { encoding: 'utf8' });
+if (status.status !== 0) throw new Error('Start Docker Desktop in Linux-container mode before building isolation.');
+mkdirSync('artifacts', { recursive: true });
+const context = mkdtempSync(resolve('artifacts/isolation-build-'));
+const metadata = JSON.parse(readFileSync('package.json', 'utf8'));
+const dependencies = Object.fromEntries(Object.keys(metadata.dependencies).sort().map(name => [name, JSON.parse(readFileSync(join('node_modules', name, 'package.json'), 'utf8')).version]));
+writeFileSync(join(context, 'runtime-package.json'), JSON.stringify({ name: 'wie-isolation-runtime', private: true, dependencies }, null, 2));
+const packed = spawn.sync('npm', ['pack', '--json', '--ignore-scripts', '--pack-destination', context], { encoding: 'utf8' });
+if (packed.status !== 0) throw new Error(packed.stderr);
+renameSync(join(context, JSON.parse(packed.stdout)[0].filename), join(context, 'package.tgz'));
+copyFileSync('isolation/Dockerfile', join(context, 'Dockerfile'));
+const result = spawn.sync('docker', ['build', '--tag', 'website-intelligence-extractor:isolated-alpha', context], { stdio: 'inherit' });
+process.exitCode = result.status ?? 1;

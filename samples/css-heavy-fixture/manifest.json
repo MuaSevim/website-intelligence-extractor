@@ -1,0 +1,553 @@
+{
+  "schemaVersion": "1.2.0",
+  "sourceUrl": "http://127.0.0.1:51180/",
+  "capturedAt": "2026-12-20T12:27:56.396Z",
+  "resources": [
+    {
+      "id": "resource_0",
+      "url": "http://127.0.0.1:51180/small.png",
+      "mimeType": "image/png",
+      "bytes": 70,
+      "sha256": "aece6e0d4c32c182ff6352dddb41f56aa95fcc9c33e4cdd156705d471a88629b",
+      "localPath": "media/images/small-aece6e0d4c32c182ff6352dddb41f56aa95fcc9c33e4cdd156705d471a88629b.png",
+      "representation": "original"
+    },
+    {
+      "id": "resource_1",
+      "url": "http://127.0.0.1:51180/pixel.png",
+      "mimeType": "image/png",
+      "bytes": 70,
+      "sha256": "aece6e0d4c32c182ff6352dddb41f56aa95fcc9c33e4cdd156705d471a88629b",
+      "localPath": "media/images/small-aece6e0d4c32c182ff6352dddb41f56aa95fcc9c33e4cdd156705d471a88629b.png",
+      "representation": "original"
+    },
+    {
+      "id": "resource_2",
+      "url": "http://127.0.0.1:51180/pseudo.png",
+      "mimeType": "image/png",
+      "bytes": 70,
+      "sha256": "aece6e0d4c32c182ff6352dddb41f56aa95fcc9c33e4cdd156705d471a88629b",
+      "localPath": "media/images/small-aece6e0d4c32c182ff6352dddb41f56aa95fcc9c33e4cdd156705d471a88629b.png",
+      "representation": "original"
+    },
+    {
+      "id": "resource_3",
+      "url": "http://127.0.0.1:51180/lazy.png",
+      "mimeType": "image/png",
+      "bytes": 70,
+      "sha256": "aece6e0d4c32c182ff6352dddb41f56aa95fcc9c33e4cdd156705d471a88629b",
+      "localPath": "media/images/small-aece6e0d4c32c182ff6352dddb41f56aa95fcc9c33e4cdd156705d471a88629b.png",
+      "representation": "original"
+    },
+    {
+      "id": "resource_4",
+      "url": "http://127.0.0.1:51180/fixture.otf",
+      "mimeType": "font/otf",
+      "bytes": 1476,
+      "sha256": "d7fcd129b7546430dbef8dbcaeafe3e29b5f7bfba3757f910d7a8232a7c1149c",
+      "localPath": "media/fonts/fixture-d7fcd129b7546430dbef8dbcaeafe3e29b5f7bfba3757f910d7a8232a7c1149c.otf",
+      "representation": "original"
+    },
+    {
+      "id": "resource_5",
+      "url": "http://127.0.0.1:51180/icon.svg",
+      "mimeType": "image/svg+xml",
+      "bytes": 111,
+      "sha256": "218031bc5888c9fee2ddcbc436487ab68b281b6485555a8a77d994f0e6c924b4",
+      "localPath": "media/images/icon-218031bc5888c9fee2ddcbc436487ab68b281b6485555a8a77d994f0e6c924b4.svg",
+      "representation": "sanitized",
+      "sourceSha256": "218031bc5888c9fee2ddcbc436487ab68b281b6485555a8a77d994f0e6c924b4"
+    },
+    {
+      "id": "resource_6",
+      "url": "http://127.0.0.1:51180/wide.png",
+      "mimeType": "image/png",
+      "bytes": 70,
+      "sha256": "aece6e0d4c32c182ff6352dddb41f56aa95fcc9c33e4cdd156705d471a88629b",
+      "localPath": "media/images/small-aece6e0d4c32c182ff6352dddb41f56aa95fcc9c33e4cdd156705d471a88629b.png",
+      "representation": "original"
+    },
+    {
+      "id": "resource_7",
+      "url": "http://127.0.0.1:51180/",
+      "mimeType": "image/svg+xml",
+      "bytes": 111,
+      "sha256": "77ce817399ec7b16a6e2537cf4d18386a04d700604747bb407e48e369b1e926b",
+      "localPath": "media/images/inline-svg-77ce817399ec7b16a6e2537cf4d18386a04d700604747bb407e48e369b1e926b.svg",
+      "representation": "sanitized",
+      "sourceSha256": "f9c1a8563b84e98e4c3ccf15f8f17dd69eb5ee945cd2179d34c0b21c5526c436"
+    }
+  ],
+  "findings": [
+    {
+      "id": "finding_0",
+      "usages": [
+        {
+          "pageUrl": "http://127.0.0.1:51180/",
+          "selector": "h1:observation(2)",
+          "viewport": "desktop",
+          "colorScheme": "light",
+          "discovery": "dom"
+        }
+      ],
+      "kind": "copy",
+      "text": "CSS fixture",
+      "tag": "h1",
+      "hidden": false,
+      "region": "main",
+      "consentCandidate": false,
+      "headingLevel": 1
+    },
+    {
+      "id": "finding_1",
+      "usages": [
+        {
+          "pageUrl": "http://127.0.0.1:51180/",
+          "selector": "p:observation(3)",
+          "viewport": "desktop",
+          "colorScheme": "light",
+          "discovery": "dom"
+        }
+      ],
+      "kind": "copy",
+      "text": "Styled local content.",
+      "tag": "p",
+      "hidden": false,
+      "region": "main",
+      "consentCandidate": false
+    },
+    {
+      "id": "finding_2",
+      "usages": [
+        {
+          "pageUrl": "http://127.0.0.1:51180/",
+          "selector": "a:observation(5)",
+          "viewport": "desktop",
+          "colorScheme": "light",
+          "discovery": "dom"
+        }
+      ],
+      "kind": "copy",
+      "text": "Local link",
+      "tag": "a",
+      "hidden": false,
+      "region": "main",
+      "consentCandidate": false
+    },
+    {
+      "id": "finding_3",
+      "usages": [
+        {
+          "pageUrl": "http://127.0.0.1:51180/",
+          "selector": "img:observation(8)",
+          "viewport": "desktop",
+          "colorScheme": "light",
+          "discovery": "dom"
+        }
+      ],
+      "kind": "image",
+      "url": "http://127.0.0.1:51180/small.png",
+      "alt": "Responsive",
+      "width": 1,
+      "height": 1,
+      "role": "image",
+      "resourceId": "resource_0"
+    },
+    {
+      "id": "finding_4",
+      "usages": [
+        {
+          "pageUrl": "http://127.0.0.1:51180/",
+          "selector": "div:observation(9)",
+          "viewport": "desktop",
+          "colorScheme": "light",
+          "discovery": "computed-style"
+        }
+      ],
+      "kind": "image",
+      "url": "http://127.0.0.1:51180/pixel.png",
+      "alt": "",
+      "width": 0,
+      "height": 0,
+      "role": "background",
+      "resourceId": "resource_1"
+    },
+    {
+      "id": "finding_5",
+      "usages": [
+        {
+          "pageUrl": "http://127.0.0.1:51180/",
+          "selector": "img:observation(13)",
+          "viewport": "desktop",
+          "colorScheme": "light",
+          "discovery": "dom"
+        }
+      ],
+      "kind": "image",
+      "url": "http://127.0.0.1:51180/lazy.png",
+      "alt": "Lazy asset",
+      "width": 1,
+      "height": 1,
+      "role": "image",
+      "resourceId": "resource_3"
+    },
+    {
+      "id": "finding_6",
+      "usages": [
+        {
+          "pageUrl": "http://127.0.0.1:51180/",
+          "viewport": "desktop",
+          "colorScheme": "light",
+          "discovery": "metadata"
+        }
+      ],
+      "kind": "metadata",
+      "title": "CSS fixture",
+      "description": ""
+    },
+    {
+      "id": "finding_7",
+      "usages": [
+        {
+          "pageUrl": "http://127.0.0.1:51180/",
+          "selector": "body:observation(8)",
+          "viewport": "desktop",
+          "colorScheme": "light",
+          "discovery": "computed-style"
+        }
+      ],
+      "kind": "style",
+      "color": "rgb(18, 52, 86)",
+      "backgroundColor": "rgb(255, 255, 255)",
+      "fontFamily": "\"Times New Roman\"",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "lineHeight": "normal"
+    },
+    {
+      "id": "finding_8",
+      "usages": [
+        {
+          "pageUrl": "http://127.0.0.1:51180/",
+          "selector": "main:observation(9)",
+          "viewport": "desktop",
+          "colorScheme": "light",
+          "discovery": "computed-style"
+        }
+      ],
+      "kind": "style",
+      "color": "rgb(18, 52, 86)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "fontFamily": "\"Times New Roman\"",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "lineHeight": "normal"
+    },
+    {
+      "id": "finding_9",
+      "usages": [
+        {
+          "pageUrl": "http://127.0.0.1:51180/",
+          "selector": "h1:observation(10)",
+          "viewport": "desktop",
+          "colorScheme": "light",
+          "discovery": "computed-style"
+        }
+      ],
+      "kind": "style",
+      "color": "rgb(18, 52, 86)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "fontFamily": "\"Times New Roman\"",
+      "fontSize": "32px",
+      "fontWeight": "700",
+      "lineHeight": "normal"
+    },
+    {
+      "id": "finding_10",
+      "usages": [
+        {
+          "pageUrl": "http://127.0.0.1:51180/",
+          "selector": "span:observation(12)",
+          "viewport": "desktop",
+          "colorScheme": "light",
+          "discovery": "computed-style"
+        }
+      ],
+      "kind": "style",
+      "color": "rgb(18, 52, 86)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "fontFamily": "OwnedFixture",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "lineHeight": "normal"
+    },
+    {
+      "id": "finding_11",
+      "usages": [
+        {
+          "pageUrl": "http://127.0.0.1:51180/",
+          "selector": "a:observation(13)",
+          "viewport": "desktop",
+          "colorScheme": "light",
+          "discovery": "computed-style"
+        }
+      ],
+      "kind": "style",
+      "color": "rgb(0, 0, 238)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "fontFamily": "\"Times New Roman\"",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "lineHeight": "normal"
+    },
+    {
+      "id": "finding_12",
+      "usages": [
+        {
+          "pageUrl": "http://127.0.0.1:51180/",
+          "viewport": "desktop",
+          "colorScheme": "light",
+          "discovery": "dom"
+        }
+      ],
+      "kind": "link",
+      "url": "http://127.0.0.1:51180/",
+      "text": "Local link"
+    },
+    {
+      "id": "finding_13",
+      "usages": [
+        {
+          "pageUrl": "http://127.0.0.1:51180/",
+          "viewport": "desktop",
+          "colorScheme": "light",
+          "discovery": "metadata"
+        }
+      ],
+      "kind": "structured-metadata",
+      "openGraph": {
+        "og:title": "CSS fixture",
+        "og:image": "/wide.png"
+      },
+      "jsonLd": [
+        "{\"@type\":\"Organization\",\"name\":\"Owned fixture\"}"
+      ]
+    },
+    {
+      "id": "finding_14",
+      "usages": [
+        {
+          "pageUrl": "http://127.0.0.1:51180/",
+          "selector": "link:observation(4)",
+          "viewport": "desktop",
+          "colorScheme": "light",
+          "discovery": "dom"
+        }
+      ],
+      "kind": "image",
+      "url": "http://127.0.0.1:51180/icon.svg",
+      "alt": "",
+      "role": "icon",
+      "resourceId": "resource_5"
+    },
+    {
+      "id": "finding_15",
+      "usages": [
+        {
+          "pageUrl": "http://127.0.0.1:51180/",
+          "selector": "meta:observation(6)",
+          "viewport": "desktop",
+          "colorScheme": "light",
+          "discovery": "dom"
+        }
+      ],
+      "kind": "image",
+      "url": "http://127.0.0.1:51180/wide.png",
+      "alt": "",
+      "role": "open-graph",
+      "resourceId": "resource_6"
+    },
+    {
+      "id": "finding_16",
+      "usages": [
+        {
+          "pageUrl": "http://127.0.0.1:51180/",
+          "selector": "source:observation(15)",
+          "viewport": "desktop",
+          "colorScheme": "light",
+          "discovery": "dom"
+        }
+      ],
+      "kind": "image",
+      "url": "http://127.0.0.1:51180/wide.png",
+      "alt": "",
+      "family": "http://127.0.0.1:51180/#source:observation(15)",
+      "role": "responsive",
+      "resourceId": "resource_6"
+    },
+    {
+      "id": "finding_17",
+      "usages": [
+        {
+          "pageUrl": "http://127.0.0.1:51180/",
+          "selector": "source:observation(15)",
+          "viewport": "desktop",
+          "colorScheme": "light",
+          "discovery": "dom"
+        }
+      ],
+      "kind": "image",
+      "url": "http://127.0.0.1:51180/small.png",
+      "alt": "",
+      "family": "http://127.0.0.1:51180/#source:observation(15)",
+      "role": "responsive",
+      "resourceId": "resource_0"
+    },
+    {
+      "id": "finding_18",
+      "usages": [
+        {
+          "pageUrl": "http://127.0.0.1:51180/",
+          "selector": "img:observation(16)",
+          "viewport": "desktop",
+          "colorScheme": "light",
+          "discovery": "dom"
+        }
+      ],
+      "kind": "image",
+      "url": "http://127.0.0.1:51180/small.png",
+      "alt": "",
+      "role": "image",
+      "resourceId": "resource_0"
+    },
+    {
+      "id": "finding_19",
+      "usages": [
+        {
+          "pageUrl": "http://127.0.0.1:51180/",
+          "selector": "div:observation(17)",
+          "viewport": "desktop",
+          "colorScheme": "light",
+          "discovery": "computed-style"
+        }
+      ],
+      "kind": "image",
+      "url": "http://127.0.0.1:51180/pixel.png",
+      "alt": "",
+      "role": "background",
+      "resourceId": "resource_1"
+    },
+    {
+      "id": "finding_20",
+      "usages": [
+        {
+          "pageUrl": "http://127.0.0.1:51180/",
+          "selector": "div:observation(17)",
+          "viewport": "desktop",
+          "colorScheme": "light",
+          "discovery": "computed-style"
+        }
+      ],
+      "kind": "image",
+      "url": "http://127.0.0.1:51180/pseudo.png",
+      "alt": "",
+      "role": "pseudo",
+      "resourceId": "resource_2"
+    },
+    {
+      "id": "finding_21",
+      "usages": [
+        {
+          "pageUrl": "http://127.0.0.1:51180/",
+          "selector": "img:observation(21)",
+          "viewport": "desktop",
+          "colorScheme": "light",
+          "discovery": "dom"
+        }
+      ],
+      "kind": "image",
+      "url": "http://127.0.0.1:51180/lazy.png",
+      "alt": "",
+      "role": "image",
+      "resourceId": "resource_3"
+    },
+    {
+      "id": "finding_22",
+      "usages": [
+        {
+          "pageUrl": "http://127.0.0.1:51180/",
+          "viewport": "desktop",
+          "colorScheme": "light",
+          "discovery": "network"
+        }
+      ],
+      "kind": "font",
+      "url": "http://127.0.0.1:51180/fixture.otf",
+      "family": "OwnedFixture",
+      "weight": "400",
+      "style": "normal",
+      "resourceId": "resource_4"
+    },
+    {
+      "id": "finding_23",
+      "usages": [
+        {
+          "pageUrl": "http://127.0.0.1:51180/",
+          "viewport": "desktop",
+          "colorScheme": "light",
+          "discovery": "network"
+        }
+      ],
+      "kind": "image",
+      "url": "http://127.0.0.1:51180/pixel.png",
+      "alt": "",
+      "role": "background",
+      "resourceId": "resource_1"
+    },
+    {
+      "id": "finding_24",
+      "usages": [
+        {
+          "pageUrl": "http://127.0.0.1:51180/",
+          "viewport": "desktop",
+          "colorScheme": "light",
+          "discovery": "network"
+        }
+      ],
+      "kind": "image",
+      "url": "http://127.0.0.1:51180/pseudo.png",
+      "alt": "",
+      "role": "background",
+      "resourceId": "resource_2"
+    },
+    {
+      "id": "finding_25",
+      "usages": [
+        {
+          "pageUrl": "http://127.0.0.1:51180/",
+          "viewport": "desktop",
+          "colorScheme": "light",
+          "discovery": "dom"
+        }
+      ],
+      "kind": "svg",
+      "resourceId": "resource_7"
+    }
+  ],
+  "files": [
+    "LEGAL-NOTICE.md",
+    "README.md",
+    "copy/consent-candidates.json",
+    "copy/hidden.json",
+    "copy/text-flat.txt",
+    "index.html",
+    "manifest.json",
+    "media/fonts/fixture-d7fcd129b7546430dbef8dbcaeafe3e29b5f7bfba3757f910d7a8232a7c1149c.otf",
+    "media/images/icon-218031bc5888c9fee2ddcbc436487ab68b281b6485555a8a77d994f0e6c924b4.svg",
+    "media/images/inline-svg-77ce817399ec7b16a6e2537cf4d18386a04d700604747bb407e48e369b1e926b.svg",
+    "media/images/small-aece6e0d4c32c182ff6352dddb41f56aa95fcc9c33e4cdd156705d471a88629b.png",
+    "report.json",
+    "report.md",
+    "schemas.json"
+  ]
+}

@@ -29,7 +29,7 @@ it('captures rendered fixture, deduplicates exact bytes and verifies ZIP referen
     for (const resource of manifest.resources.filter(r => r.mimeType === 'image/png')) expect(Buffer.from(members[resource.localPath]!)).toEqual(pixel);
     expect((await readdir(join(directory, 'media/images'))).filter(name => name.endsWith('.png'))).toHaveLength(1);
     expect(Buffer.from(members['copy/text-flat.txt']!).toString()).toContain('Local content with provenance.');
-    expect(Object.keys(members).some(name => /\.(html|js)$/.test(name))).toBe(false);
+    expect(Object.keys(members).filter(name => /\.(html|js)$/.test(name))).toEqual(['index.html']);
     await expect(prepareOutput(directory)).rejects.toThrow();
     const corruptDirectory = await prepareOutput(join(root, 'corrupt'));
     for (const resource of result.resources) await writeFile(join(corruptDirectory, resource.localPath), await readFile(join(directory, resource.localPath)));

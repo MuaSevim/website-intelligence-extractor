@@ -11,3 +11,4 @@ artifacts/
 coverage/
 .cache/
 *.tsbuildinfo
+repomix-output.xml

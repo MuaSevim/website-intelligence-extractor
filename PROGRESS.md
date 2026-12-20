@@ -82,3 +82,45 @@
 - Passive SVG sanitization may remove styling/features and reports removals; it is not full-fidelity reconstruction. ZIP/body buffering remains bounded in-memory.
 - Local checks were on Windows. Review actual hosted CI results after pushing before claiming Linux/Node-matrix verification. Existing ESLint 9 deprecation remains maintenance work.
 - Next feature milestone: M3 asset semantics. Before an npm release, review hosted CI and remaining release/supply-chain gates and obtain explicit publish approval. A local Git commit records this verified work; nothing is pushed or published by this task.
+
+## Isolation and M3 continuation — in progress (2026-11-03)
+
+- Uncommitted work survived the interrupted sessions: network-none Docker worker, bounded schema-validated IPC, pinned-IP HTTP(S) broker, seccomp profile, image build and isolation verification scripts.
+- Added and fixture-tested local/external SVG symbol reconstruction and cycle rejection, nested open Shadow DOM, hidden/region/consent-candidate copy annotations, mobile/dark observations, evidence-backed logo candidates and responsive grouping.
+- Added canonical content-deduplicated descriptive filenames and signature recognition for JPEG/GIF/WebP/AVIF in addition to PNG. Broader format acceptance tests remain to be completed.
+- Current checks: `pnpm typecheck` passed; `pnpm lint` passed; `pnpm test` passed **42 tests across six files** (17.41 seconds). These are local unit/fixture tests, not yet proof of container isolation.
+- Docker Desktop is now installed and its Linux engine has been started by the user. `pnpm isolation:build` is running; actual container capture/security tests are next. Public CLI capture remains blocked until those tests pass and integration is completed.
+- Viewer, crawling and remaining release checks are still unfinished. No production-ready or public-extraction claim is made.
+
+### Docker verification and public CLI integration (2026-11-03)
+- `pnpm isolation:build`: first attempt exceeded the shell's two-minute timeout; rerun without a shell timeout completed and installed Chromium in the local isolation image.
+- First `pnpm test:isolation` failed: default-deny seccomp blocked `chroot`, used by Chromium inside its unprivileged sandbox namespace. Added only that syscall; capabilities remain dropped, root filesystem read-only, network none, non-root user and Chromium sandbox enabled.
+- `pnpm build` and subsequent `pnpm test:isolation`: passed. Owned CSS-heavy capture, forbidden-loopback partial capture, no-route namespace probe and exported ZIP verification succeeded in `artifacts/isolation-check-ZyltCq`.
+- Connected the URL CLI to the isolated runner and pinned-IP public broker, with DNS/address preflight, cancellation, failed reports and fail-closed missing-runtime behavior. No third-party site has been captured.
+- Added direct IPv4/IPv6 TCP, UDP, effective-capability, seccomp, uid and read-only filesystem probes plus a real production-broker private-target denial test to the isolation script. Expanded gate execution is pending the refreshed image build.
+- Docker build now pins the base image digest and uses exact locally installed runtime dependency versions in a separate layer, so application changes can reuse Chromium/dependency layers. The refreshed build is running.
+- Added a generated searchable offline viewer with hash-based CSP, inert JSON, text-only DOM rendering and no external requests. Actual browser injection/search test passed.
+- Latest local gate: `pnpm typecheck`, `pnpm lint` passed; `pnpm test`: **43 tests across seven files passed** (25.76 seconds). Later public-policy cleanup still needs its final gate.
+- Screenshots, crawl and final release work remain unfinished. The image build and expanded gate are the immediate next steps.
+
+## M5 release preparation — local gate verified (2026-12-20)
+
+### Delivered
+- Docs: CODE_OF_CONDUCT.md, CHANGELOG.md, docs/PLUGIN_CONTRACTS.md (explicitly no stable plugin API), schema compatibility policy, decision records for isolation/M3/M4/release.
+- `.github/workflows/release.yml`: manual-dispatch only, npm trusted publishing (OIDC + provenance) behind a protected `npm-publish` environment. Never run.
+- `samples/css-heavy-fixture/`: export from the owned fixture (checked: no local paths/personal data).
+- Dev-dependency security: vitest 3 → 4.1.12, eslint/typescript-eslint/cross-spawn updated, pnpm overrides for `vite` and `semver`. `pnpm audit` (all deps) and `pnpm audit --prod`: no known vulnerabilities.
+- `scripts/verify-package.mjs` pins the consumer's Playwright to the checkout's version (a floating range had resolved to a release whose browser binaries were not installed, failing the installed-package capture).
+
+### Commands and results (Windows, Node 24)
+- `pnpm typecheck`, `pnpm lint`, `pnpm build`: passed.
+- `pnpm test`: 8 files, 45 tests passed.
+- `pnpm test:package`: passed (27 packaged files, installed bin, fixture ZIP verified).
+- `pnpm isolation:build` + `pnpm test:isolation`: passed (network-none container, TCP/UDP/caps/seccomp/read-only probes, owned capture, private-destination denial, ZIP verification).
+- `node dist/apps/cli/src/index.js --doctor`, fixture CLI captures (SPA, CSS-heavy): passed.
+
+### Known gaps before a public release
+- GitHub-hosted CI (Linux/macOS/Windows × Node 22.14/24, plus the Docker isolation job) has not run; nothing is pushed.
+- No third-party site has been captured; compatibility with real sites is unclaimed. Isolation needs Docker Linux containers.
+- Nested sitemap indexes, data/blob srcset, closed shadow roots, streaming ZIP assembly deferred.
+- npm package name availability unverified; nothing published. Publication requires explicit maintainer approval, an npm account with 2FA, a configured trusted publisher and the `npm-publish` environment.

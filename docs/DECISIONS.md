@@ -28,3 +28,13 @@
 - Build a self-authored geometric OpenType font and React SPA bundle locally using development-only tooling. The distributed fixture code needs no React/opentype/esbuild runtime installation.
 - Schema 1.1.0 adds typed observation variants and explicit original/sanitized resource representation; old strict consumers must upgrade. See `docs/SCHEMA.md`.
 - Recall denominators are declared fixture assets and eligible semantic copy blocks. Decorative font glyph samples are not copy targets. Tests independently compare URL/text expectations to actual browser output; no open-web completeness is inferred.
+
+## Isolation, M3, M4 and release track
+
+- Public capture runs Chromium in a Docker container with `--network none`, read-only root, dropped capabilities, non-root user and a seccomp profile (default-deny plus `chroot` for Chromium's namespace sandbox). All traffic goes through a host-side broker that resolves, classifies and pins destination IPs per request, so DNS rebinding cannot swap the address after validation. Where Docker is unavailable the CLI fails closed rather than falling back to routing-only checks. See `docs/NETWORK_ISOLATION.md`.
+- Worker/host IPC uses bounded, schema-validated messages; the worker is not trusted.
+- Crawling is intentionally capped (5 pages, same origin, robots.txt, serialized rate limit) to keep the tool an inventory aid, not a mass crawler.
+- The viewer is generated from JSON with a hash-based CSP and text-only DOM rendering; no target HTML is ever embedded.
+- Logo/consent classifications are labelled heuristic with recorded evidence rather than asserted facts.
+- No stable plugin API: loading third-party code would undermine the safety model (see `docs/PLUGIN_CONTRACTS.md`).
+- Release workflow is manual-dispatch only, uses npm trusted publishing (OIDC, provenance) and a protected `npm-publish` environment; it never runs without a maintainer approving it.
