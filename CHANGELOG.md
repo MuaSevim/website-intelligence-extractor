@@ -2,6 +2,10 @@
 
 Format follows Keep a Changelog; versions follow SemVer. Export schema versions are tracked separately in `docs/SCHEMA.md`.
 
+## [0.3.1-alpha.0] — 2026-12-20
+### Fixed
+- Public broker rejected every request beyond four concurrent ones ("concurrency budget exceeded"), so real pages lost scripts, styles and fonts and often rendered no copy. Requests now queue behind the same four-connection ceiling. Found by the first real-site capture; regression test added.
+
 ## [0.3.0-alpha.0] — 2026-12-20 (npm tag `alpha`)
 ### Added
 - Docker network-none isolation worker with pinned-IP host broker for public URL capture (fails closed when unavailable).

@@ -23,13 +23,23 @@ export class PublicTransport implements Transport {
   private requests = 0;
   private bytes = 0;
   private active = 0;
+  private waiters: (() => void)[] = [];
   private shutdown = new AbortController();
   constructor(readonly budgets: Plan['budgets'], readonly signal?: AbortSignal, private resolver?: Resolver) {}
   async fetch(input: string, method: string): Promise<ResponseData> {
     if (this.shutdown.signal.aborted) throw new PolicyError('Capture stopped after target protection/rate limit');
     if (!['GET', 'HEAD'].includes(method)) throw new PolicyError('Unsafe request method blocked');
-    if (++this.requests > this.budgets.maxRequests || this.active >= 4) throw new PolicyError('Request/concurrency budget exceeded');
-    this.active++;
+    if (++this.requests > this.budgets.maxRequests) throw new PolicyError('Request budget exceeded');
+    // Concurrency is bounded by queueing, not rejection: real pages issue many parallel requests.
+    if (this.active >= 4) {
+      await new Promise<void>((resolve, reject) => {
+        const wake = () => resolve();
+        this.waiters.push(wake);
+        const abort = () => { const i = this.waiters.indexOf(wake); if (i >= 0) this.waiters.splice(i, 1); reject(new PolicyError('Capture stopped while request was queued')); };
+        for (const s of [this.shutdown.signal, this.signal]) { if (s?.aborted) { abort(); return; } s?.addEventListener('abort', abort, { once: true }); }
+      });
+      if (this.shutdown.signal.aborted) { this.release(); throw new PolicyError('Capture stopped after target protection/rate limit'); }
+    } else this.active++;
     try {
       const timeout = AbortSignal.timeout(Math.min(5000, this.budgets.timeMs));
       const signal = AbortSignal.any([timeout, this.shutdown.signal, ...(this.signal ? [this.signal] : [])]);
@@ -71,6 +81,7 @@ export class PublicTransport implements Transport {
         });
         req.on('error', reject); req.end();
       });
-    } finally { this.active--; }
+    } finally { this.release(); }
   }
+  private release() { const next = this.waiters.shift(); if (next) next(); else this.active--; }
 }

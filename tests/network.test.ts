@@ -36,3 +36,12 @@ it('IPC framing validates bounds and rejects unsafe asset names', () => {
   expect(() => reader.push('x'.repeat(101))).toThrow('budget');
   expect(() => WorkerMessage.parse({ type: 'asset', path: '../secret', bytes: '' })).toThrow();
 });
+it('queues requests beyond the concurrency ceiling instead of rejecting them', async () => {
+  let running = 0; let peak = 0; let seen = 0;
+  const resolver = async () => { seen++; running++; peak = Math.max(peak, running); await new Promise(r => setTimeout(r, 25)); running--; return [{ address: '127.0.0.1', family: 4 }]; };
+  const transport = new PublicTransport(Budgets.parse({}), undefined, resolver);
+  const outcomes = await Promise.allSettled(Array.from({ length: 10 }, (_, i) => transport.fetch(`https://owned.invalid/asset-${i}.js`, 'GET')));
+  expect(seen).toBe(10);
+  expect(peak).toBeLessThanOrEqual(4);
+  for (const outcome of outcomes) { expect(outcome.status).toBe('rejected'); expect(String((outcome as PromiseRejectedResult).reason)).toContain('non-public'); }
+});

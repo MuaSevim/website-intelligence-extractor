@@ -81,7 +81,7 @@ Exit codes: **0** successful operation within declared scope, **1** runtime/outp
 
 ## Local npm alpha verification
 
-The **root package** is the CLI distribution; workspace packages stay private. The candidate version is `0.3.0-alpha.0`. No npm release or package-name availability is claimed.
+The **root package** is the CLI distribution; workspace packages stay private. The current alpha is published on npm as `website-intelligence-extractor@alpha`.
 
 ```powershell
 pnpm build

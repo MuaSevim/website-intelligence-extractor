@@ -23,6 +23,8 @@ jobs:
           node-version: '24'
           registry-url: 'https://registry.npmjs.org'
           cache: pnpm
+      - name: Use an npm new enough for trusted publishing (>= 11.5.1)
+        run: npm install -g npm@^11.5.1
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - name: Allow Chromium's user-namespace sandbox (Ubuntu AppArmor restriction)
