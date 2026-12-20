@@ -5,9 +5,13 @@ import { redactUrl } from '../../core/src/policy.js';
 export async function inspectDetails(page: Page, limit: number) {
   const data = await page.evaluate(max => {
     const references: { url: string; role: 'image' | 'background' | 'responsive' | 'pseudo' | 'icon' | 'open-graph'; selector: string }[] = [];
-    const styles: { color: string; backgroundColor: string; fontFamily: string; fontSize: string; fontWeight: string; lineHeight: string; selector: string }[] = [];
+    type Sample = { backdrop: string; color: string; backgroundColor: string; fontFamily: string; fontSize: string; fontWeight: string; lineHeight: string; tag: string; hasText: boolean; letterSpacing: string; textTransform: string; borderRadius: string; boxShadow: string; selector: string; occurrences: number; area: number };
+    const styleMap = new Map<string, Sample>();
+    const viewportArea = Math.max(1, innerWidth * innerHeight);
     const links: { url: string; text: string }[] = [];
-    const svgs: string[] = []; const seen = new Set<string>(); let truncated = false;
+    const svgs: { markup: string; hints: string[] }[] = []; let truncated = false;
+    const homeHref = new Set([location.origin + '/', '/', './', location.href.split('#')[0]!]);
+    const siteWord = location.hostname.replace(/^www\./, '').split('.')[0] ?? '';
     function add(value: string | null, role: typeof references[number]['role'], selector: string) {
       if (!value) return;
       if (references.length >= 100) { truncated = true; return; }
@@ -42,15 +46,32 @@ export async function inspectDetails(page: Page, limit: number) {
           if (target) { const item = target.cloneNode(true) as Element; defs.appendChild(item); for (const use of item.querySelectorAll('use')) queue.push(use.getAttribute('href') ?? use.getAttribute('xlink:href') ?? ''); }
         }
         if (defs.childNodes.length) clone.appendChild(defs);
-        if (clone.outerHTML.length <= 64000) svgs.push(clone.outerHTML); else truncated = true;
+        const hints: string[] = [];
+        const where = el.closest('header,nav,footer'); if (where) hints.push(`observed in ${where.localName}`);
+        const anchor = el.closest('a'); if (anchor && homeHref.has(anchor.getAttribute('href') ?? anchor.href)) hints.push('inside a link to the home page');
+        const label = `${el.getAttribute('aria-label') ?? ''} ${el.querySelector('title')?.textContent ?? ''} ${anchor?.getAttribute('aria-label') ?? ''} ${anchor?.title ?? ''}`;
+        if (/logo|brand/i.test(label) || (siteWord.length > 2 && label.toLowerCase().includes(siteWord.toLowerCase()))) hints.push('label mentions logo, brand or the site name');
+        if (/logo|brand/i.test(`${String(el.getAttribute('class') ?? '')} ${el.id} ${anchor?.className && typeof anchor.className === 'string' ? anchor.className : ''}`)) hints.push('class or id mentions logo/brand');
+        if (clone.outerHTML.length <= 64000) svgs.push({ markup: clone.outerHTML, hints }); else truncated = true;
       }
       if (!(el instanceof HTMLElement) || !el.getClientRects().length) continue;
       for (const pseudo of [null, '::before', '::after']) {
         const style = getComputedStyle(el, pseudo);
         for (const value of [style.backgroundImage, style.maskImage, style.content]) for (const match of value.matchAll(/url\(["']?(.*?)["']?\)/g)) add(match[1] ?? null, pseudo ? 'pseudo' : 'background', selector);
-        if (!pseudo && styles.length < 200) {
-          const sample = { color: style.color, backgroundColor: style.backgroundColor, fontFamily: style.fontFamily, fontSize: style.fontSize, fontWeight: style.fontWeight, lineHeight: style.lineHeight };
-          const key = JSON.stringify(sample); if (!seen.has(key)) { seen.add(key); styles.push({ ...sample, selector }); }
+        if (!pseudo) {
+          const hasText = Array.from(el.childNodes).some(n => n.nodeType === 3 && (n.textContent ?? '').trim().length > 0);
+          // Effective background behind this text: nearest ancestor with an (almost) opaque background color. Needed for honest contrast ratios.
+          let backdrop = '';
+          if (hasText) for (let node: Element | null = el, depth = 0; node && depth < 14; node = node.parentElement, depth++) {
+            const value = getComputedStyle(node).backgroundColor; const parts = /rgba?\(([^)]+)\)/.exec(value)?.[1]?.split(/[\s,/]+/).filter(Boolean);
+            if (parts && (parts[3] === undefined || Number.parseFloat(parts[3]) >= 0.95)) { backdrop = value; break; }
+          }
+          const sample = { backdrop, color: style.color, backgroundColor: style.backgroundColor, fontFamily: style.fontFamily, fontSize: style.fontSize, fontWeight: style.fontWeight, lineHeight: style.lineHeight, tag: el.localName, hasText, letterSpacing: style.letterSpacing, textTransform: style.textTransform, borderRadius: style.borderRadius, boxShadow: style.boxShadow };
+          // Aggregate instead of dropping repeats: how often and how much screen a style covers is what makes a palette or type scale meaningful.
+          const key = JSON.stringify(hasText ? sample : { ...sample, backdrop: '', color: '', fontFamily: '', fontSize: '', fontWeight: '', lineHeight: '', letterSpacing: '', textTransform: '' });
+          const rect = el.getBoundingClientRect(); const area = Math.min(Math.max(0, rect.width) * Math.max(0, rect.height), viewportArea * 4);
+          const existing = styleMap.get(key);
+          if (existing) { existing.occurrences++; existing.area += area; } else if (styleMap.size < 1500) styleMap.set(key, { ...sample, selector, occurrences: 1, area });
         }
       }
     }
@@ -58,11 +79,15 @@ export async function inspectDetails(page: Page, limit: number) {
     for (const el of Array.from(document.querySelectorAll('meta[property^="og:"]')).slice(0, 50)) openGraph[el.getAttribute('property')!] = (el.getAttribute('content') ?? '').slice(0, 2000);
     const jsonLd = Array.from(document.querySelectorAll('script[type="application/ld+json"]')).slice(0, 10).map(el => (el.textContent ?? '').slice(0, 20000));
     const fontFailures = Array.from(document.fonts).filter(font => font.status !== 'loaded').map(font => font.family);
+    const styles = [...styleMap.values()].sort((a, b) => b.occurrences - a.occurrences).slice(0, 400).map(sample => ({ ...sample, area: Math.round(sample.area) }));
     return { references, styles, links, svgs, openGraph, jsonLd, truncated, fontFailures };
   }, limit);
   const pageUrl = redactUrl(page.url()); const findings: FindingRecord[] = [];
   const usage = (discovery: 'dom' | 'computed-style' | 'metadata', selector?: string) => [{ pageUrl, discovery, ...(selector ? { selector } : {}) }];
-  for (const style of data.styles) { const { selector, ...values } = style; findings.push({ id: '', kind: 'style', ...values, usages: usage('computed-style', selector) }); }
+  for (const style of data.styles) {
+    const { selector, borderRadius, boxShadow, backdrop, ...values } = style;
+    findings.push({ id: '', kind: 'style', ...values, ...(backdrop ? { backdrop } : {}), ...(borderRadius && !/^0(px)?( 0(px)?)*$/.test(borderRadius) ? { borderRadius } : {}), ...(boxShadow && boxShadow !== 'none' ? { boxShadow: boxShadow.slice(0, 300) } : {}), usages: usage('computed-style', selector) });
+  }
   for (const link of data.links) findings.push({ id: '', kind: 'link', url: redactUrl(link.url), text: link.text, usages: usage('dom') });
   // Store JSON-LD as inert JSON text, with URL query/credential redaction; never execute it.
   function redactJson(value: unknown, depth = 0): unknown {

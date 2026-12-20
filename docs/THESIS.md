@@ -1,6 +1,6 @@
 # From a competitor's website to a design brief: a safe, explainable capture pipeline, evaluated on spacex.com
 
-*A project report on the Website Intelligence Extractor · version 0.4.1-alpha.0 · December 2026 · Muhammed Sevim*
+*A project report on the Website Intelligence Extractor · version 0.5.0-alpha.0 · December 2026 · Muhammed Sevim*
 
 > **How to read this document.** Everything stated as a measurement was observed by the tool on the date shown, from one desktop page load of `https://www.spacex.com/`. Interpretations are labelled as such. The tool captured the public home page only; nothing here describes the whole site, the company, or any page that was not loaded. Third-party text, imagery and brand marks are described in my own words and are **not** reproduced in this repository.
 
@@ -10,7 +10,7 @@
 
 Web agencies are regularly handed a brief that says, in effect, *"we want something like these four websites"*, with no copy, no brand guidelines and no design system. The usual response is manual: open the sites, take screenshots, eyeball the colors, copy headings into a document. That process is slow, hard to repeat, impossible to audit, and quietly unsafe when it is automated carelessly (a script pointed at the open web inherits every risk of the open web).
 
-This report describes a TypeScript command-line tool, `site-extract`, that captures what a real browser *observes* on a public page (rendered text, images, SVG, fonts, colors, links, metadata) and exports it as an **inventory** with provenance: a human-oriented control center (`index.html`), a single machine-readable file (`site-profile.json`), a client-ready summary (`brief.md`), the raw manifest, and a ZIP. Every claim is tagged *observed* or *inferred*, every gap is listed, and the browser runs inside a network-isolated container behind a host-side broker that pins and validates every destination.
+This report describes a TypeScript command-line tool, `site-extract`, that captures what a real browser *observes* on a public page (rendered text, images, SVG, fonts, colors, links, metadata) and exports it as an **inventory** with provenance: a human-oriented **design board** (`index.html`) that reads like a brand guideline, a single machine-readable file (`site-profile.json`), design tokens in the W3C format and as CSS variables, a client-ready summary (`brief.md`), the raw manifest, and a ZIP. Every claim is tagged *observed* or *inferred*, every gap is listed, and the browser runs inside a network-isolated container behind a host-side broker that pins and validates every destination.
 
 I evaluate the tool on a deliberately realistic scenario: a (fictional) space agency commissions a website and names SpaceX as an example of what impresses them. The evaluation produced a structured research package from a single command, and, more importantly, **real-world testing exposed five defects that fixture-based testing had not** (a concurrency cap that silently dropped scripts, uninformative diagnostics, a false "partial" status, a fatal timeout on heavy pages, and a mislabelled size limit that also starved font downloads). All five are fixed and covered by tests or live re-verification; this report documents them as findings, not footnotes.
 
@@ -80,8 +80,9 @@ The code is split by responsibility (`packages/core` schemas and policy, `packag
 
 | File | Audience | Content |
 |---|---|---|
-| `index.html` | Humans | Offline control center, seven tabs, strict CSP, no network |
-| `site-profile.json` | AI and tools | The whole site in one validated file; `basis: "inferred"` marks guesses |
+| `index.html` | Humans | Offline design board and control center (Design, Content, Media, Structure, Coverage, Raw data), strict CSP, no network, shows the site's captured fonts in themselves |
+| `site-profile.json` | AI and tools | The whole site in one validated file, including a derived `design` section; `basis: "inferred"` marks guesses |
+| `design-tokens.json`, `tokens.css` | Designers, developers | Palette with roles, type, radii, shadows, breakpoints and the site's own CSS variables, as W3C tokens and as CSS |
 | `brief.md` | Clients, proposals | Readable summary, same facts |
 | `manifest.json` / `schemas.json` | Pipelines | Every resource and finding with provenance; JSON Schemas for all of it |
 | `report.md` / `report.json` | Anyone deciding whether to trust it | Every blocked request and warning, in plain language |
@@ -127,8 +128,10 @@ The last row matters for the thesis claim as much as any feature: the tool's inv
 | Rendered text blocks / words | 55 / 295 |
 | Headlines | 9 |
 | Links | 39 (32 internal, 4 external, 3 social inferred by domain) |
-| Stored files | 37: 9 images, 18 SVGs, 9 font files, 1 screenshot |
-| Distinct colors sampled | 12 |
+| Stored files | 37: 9 images, 18 SVGs, 9 font files, 1 screenshot (211 findings in total) |
+| Distinct colors sampled | 12 observed values, merged into 4 palette colors |
+| Site-declared design tokens | 16 CSS custom properties and 1 width breakpoint (961 px) |
+| Logo candidates | 2 inline-SVG wordmarks (header link to the home page; footer brand label) |
 | Requests blocked | 8 (1 analytics POST, 5 videos and 2 images over the 1 MB per-file limit), all listed with reasons |
 | Structured data (JSON-LD) | none |
 | Contact points (email/phone) | none on this page |
@@ -153,20 +156,25 @@ The page is a vertical sequence of **nine headed sections**, each introduced by 
 - Only **295 words** of rendered text on the whole page. The page persuades through imagery and structure, not paragraphs.
 - The page's meta description is a two-sentence statement of what the company does and why it exists (see `identity` in the profile): the positioning is stated plainly rather than implied.
 
-### 4.4 Visual language (brand)
+### 4.4 Visual language: the design system as measured
+
+The control center's **Design** tab turns the capture into a system. All figures below are read from `site-profile.json` → `design`; roles are inferred labels.
 
 | Aspect | Observation | Basis |
 |---|---|---|
-| Canvas | Black (`#000000`) is the most common solid background | observed (sampled computed styles), *palette ranking is inferred* |
-| Text | A cool near-white (`#f0f0fa`) dominates text; pure white appears for emphasis | observed |
-| Accents | None. There is no brand accent color in the sampled styles; the single saturated sample (`#0000ee`) is the browser's default link blue, i.e. an unstyled link, not a brand choice | observed; interpretation mine |
-| Typeface | **D-DIN**, a DIN-style technical grotesque, loaded from the site's own domain in several weights and formats (woff2/woff/otf), plus a monospace for one element | observed (9 font files stored) |
-| Type scale | Most samples are 16 px; others observed at 12, 13.3 and 24.8 px; navigation labels are set in capitals | observed |
-| Imagery | The stored images are photographs (launch sites, vehicles, planets, crew); the hero screenshot shows a full-bleed dark scene | observed (stored images, screenshot) |
+| Canvas | `#000000` covers 99.5% of the sampled opaque background area | observed (computed styles weighted by on-screen area), role inferred |
+| Text | `#f0f0fa`, a cool off-white, carries 74% of the text weight; pure white carries 20% (emphasis: buttons, active states) | observed, role inferred |
+| Accent | **None.** No saturated color is sampled. The one saturated value is the browser's default link blue, which the tool deliberately ignores | observed; the "monochrome" reading is inference |
+| Contrast | All 4 observed text/backdrop pairs pass WCAG AAA (17.95 : 1 to 21 : 1) | computed from observed pairs; text over photographs and video cannot be measured and is excluded |
+| Typeface | **D-DIN** (a DIN-style technical grotesque) in 3 formats and several weights, plus Roboto Mono on 46 uppercase 16 px labels; 9 font files stored | observed |
+| Type scale | 12 distinct styles from 10 px to 66.56 px: two display headings (66.56 and 56 px, regular weight), 24.8 px lead text, 16 px body, and a dense ladder of 12 to 14.4 px labels; navigation labels are 13 px, bold, uppercase, tracked at about 0.09 em | observed |
+| Shape | Corner radii of 2 px (10 elements), 8 px, 4 px, and one circle (`50%`); **no box shadows at all** | observed |
+| Site-declared tokens | A transparency ramp: the ink color `#f0f0fa` declared at 10, 15, 30, 35, 50, 60, 70, 80, 90 and 100% alpha, plus matching gray and black ramps | observed (CSS custom properties) |
+| Imagery | The stored images are photographs (launch sites, vehicles, planets, crew); the hero screenshot shows a full-bleed dark scene | observed |
 | Motion | Several autoplay background videos (not captured; see §4.7) | observed (blocked URLs) |
-| Logo | An inline SVG wordmark in the header; also present as a share-card image | observed |
+| Logo | An inline-SVG wordmark linked to the home page in the navigation, with a second brand mark in the footer | inferred from two independent signals (placement, home link) |
 
-**Design reading (interpretation).** The system gets its authority from *restraint*: one typeface family, two text colors, no accent, and imagery doing the emotional work. The palette is effectively a lighting decision (a dark stage with a pale text color) rather than a color scheme.
+**Design reading (interpretation).** The system gets its authority from *restraint*, and the tokens confirm it is deliberate: there is effectively one ink color used at different opacities on a black stage. No accent color, no shadows, almost no rounding (2 px), one type family with a long ladder of small sizes. The "palette" is a lighting decision, not a color scheme, and a designer copying the *effect* needs the discipline (one ink, many alphas, sharp corners, flat surfaces), not any particular asset.
 
 ### 4.5 Technical observations
 
@@ -196,7 +204,8 @@ The status was `partial`, and the control center's Coverage tab says exactly why
 - **Declared but never requested fonts:** the stylesheet names bold and pro variants of the typeface that the home page never loaded, so they are not in the capture (warning `FONT_NOT_LOADED`).
 - **POST beacons** blocked by design.
 - **One DOM image did not decode** in time.
-- **Logo candidates: none.** The wordmark is an inline SVG with no alt text, class or file name that the inference heuristic could rank. I list this as a *known gap* rather than a pass (§7).
+- **Text over imagery is not evaluated for contrast.** Only text on a solid backdrop can be measured, so the contrast result covers the text-on-black pairs, not the headings set over photographs and video.
+- **Inline `<style>` blocks are not read for tokens**; only stylesheets the page loaded over the network are.
 - **One page only.** Other pages were never loaded; `--scope site --max-pages 5` exists for a bounded, `robots.txt`-aware crawl of up to five pages.
 - **Not supported at all:** video, audio, animation/scroll-linked behaviour, hover states, closed shadow DOM, authenticated content.
 
@@ -215,17 +224,16 @@ node scripts/capture-figures.mjs exports/thesis/spacex exports/thesis/figures
 
 | Figure file | Shows |
 |---|---|
-| `fig1-overview-light.png`, `fig-overview-full.png` | Overview: stat strip, status banner, screenshot, palette, headlines |
-| `fig2-brand-light.png`, `fig-brand-full.png` | Ranked colors, typography, logo candidates (none) |
-| `fig3-content-light.png` | Outline plus every text block, with filters |
-| `fig4-media-light.png`, `fig-media-detail.png` | Media gallery and the provenance drawer |
-| `fig5-links-light.png` | Internal / social / external link tables |
-| `fig6-coverage-light.png` | Plain-language explanation of every gap |
-| `fig7-explore-light.png` | Raw record explorer |
-| `fig-overview-dark.png`, `fig-media-dark.png` | Dark theme |
-| `fig-overview-mobile.png`, `fig-brand-mobile.png` | 390 px layout |
+| `fig1-design-top.png`, `fig-design-full.png` | Design board header, screenshot beside the "design DNA" summary |
+| `fig2-color.png` | Palette ribbon by real share, swatches with roles, contrast tiles |
+| `fig3-type.png` | Type scale set in the captured D-DIN font files |
+| `fig4-shape.png`, `fig5-tokens.png` | Radii and shadows; site CSS variables and breakpoints |
+| `fig6-marks.png`, `fig7-voice.png` | Logo candidates, imagery, headlines and navigation labels |
+| `fig8-content.png` … `fig12-raw-data.png` | Content, Media (and `fig-media-detail.png`), Structure, Coverage, Raw data |
+| `fig-design-dark.png`, `fig-color-dark.png` | Dark theme |
+| `fig-design-mobile.png`, `fig-color-mobile.png` | 390 px layout |
 
-Screenshots from an **owned fixture** (safe to publish) are in `docs/images/` and embedded in the README.
+Screenshots from an **owned, invented demo site** (`--fixture --fixture-name brand`; safe to publish) are in `docs/images/` and embedded in the README.
 
 ---
 
@@ -243,19 +251,30 @@ Fixture tests proved the pipeline; **real sites broke it five times**. For a too
 
 **Methodological note.** Four of these five defects produce *plausible-looking* output. A designer would not have noticed that 5.1's palette was missing, only that the site "looked dark". This is the strongest argument for putting a **Coverage** tab and a status banner at the same prominence as the data: the user needs a way to find out that the data is thin.
 
-### 5.1 Verification gates (all green at this version)
+### 5.1 Found while building the design board
+
+Building the design layer surfaced four more defects, all caught on the owned `brand` fixture or on real data before release:
+
+| # | Symptom | Cause | Fix |
+|---|---|---|---|
+| a | A 1 : 1 contrast "failure" for dark text on a white card | Text on a transparent element was evaluated against the page canvas, not the card behind it | The extractor now records the effective backdrop (nearest opaque ancestor background) |
+| b | The browser's default link blue labelled "accent" or "muted" | A saturation heuristic cannot tell a brand color from an unstyled link | Default link colors are excluded; the board says "monochrome" when no accent exists |
+| c | Pure white labelled "muted" | The rule ignored that white has *higher* contrast than the text color | Muted colors must be dimmer than the text color |
+| d | The white SpaceX wordmark was invisible on the viewer's light checker background | A UI default that did not respect the content | Logos open on the site's own canvas color, with Light, Dark and Checker alternatives |
+
+### 5.2 Verification gates (all green at this version)
 
 - Type check, lint (ESLint 9), build.
-- 51 automated tests: schemas, SVG sanitiser, broker policy (private/mixed DNS answers, pinned resolution, ports, credentials, methods), IPC framing, queue, capture of owned fixtures, crawl, viewer security (hostile input stays inert; every image loads under the CSP; zero network requests; zero console errors), profile/brief construction.
+- 53 automated tests: schemas, SVG sanitiser, broker policy (private/mixed DNS answers, pinned resolution, ports, credentials, methods), IPC framing, queue, capture of owned fixtures, crawl, viewer security (hostile input stays inert, including hostile radius, shadow, letter-spacing and CSS-variable values; images and fonts load under the CSP; zero network requests; zero console errors), design-system derivation (merging, roles, accent honesty, backdrop contrast, token export), profile/brief construction.
 - Package check: build the tarball, install it in a clean directory, run the installed binary.
 - Isolation test (Docker): TCP/UDP egress, capabilities, seccomp, read-only root probes; owned capture; private-destination denial; ZIP verification.
 - Continuous integration on Linux, macOS and Windows with Node 22.14 and 24; dependency audit clean.
 
-### 5.2 Threats to validity
+### 5.3 Threats to validity
 
 - **n = 1 for the main case.** One site, one page, one day. Other sites will break other assumptions (this project has just demonstrated that).
 - **Capture is a snapshot.** SpaceX's page changes continuously (the launch countdown differed between my own runs).
-- **Inference is weakest where it matters most.** Palette *roles* and logo identification are heuristics; they are labelled `inferred`, and the logo heuristic found nothing here.
+- **Inference is weakest where it matters most.** Palette *roles* and logo identification are heuristics; they are labelled `inferred`. The logo heuristic needs two independent signals and was calibrated on one fixture and one real site.
 - **I am the author and the evaluator.** An independent replication would be more convincing; the commands are in §8 so someone can do it.
 
 ---
@@ -277,12 +296,13 @@ Fixture tests proved the pipeline; **real sites broke it five times**. For a too
 | Gap | Why it matters | Direction |
 |---|---|---|
 | Video/audio/animation not captured | Motion is a large part of SpaceX's feel | Record poster frames and metadata (duration, dimensions, codec) without downloading the media |
-| Logo candidates miss inline SVG wordmarks | The logo is the first thing a brief asks for | Rank inline SVGs by placement (header, home-link ancestor) and `aria-label`/`title` |
+| Contrast of text over photos and video is not measured | Hero text usually sits on imagery | Sample the rendered pixels behind text in the screenshot (read-only) |
+| Inline `<style>` tokens are not read | Some sites define variables only inline | Read `document.styleSheets` of same-origin inline styles |
 | One page per run by default | A brand lives across templates | Multi-page profile merge; template detection |
 | 1 MB per file, 10 MB total | Real pages are heavier | Per-kind budgets (never starve fonts and CSS for photos); user-configurable within hard ceilings |
 | No interaction states | Hover/focus/expanded menus are part of the system | Opt-in, read-only state probing of navigation only |
 | Palette roles are statistical | "Brand color" ≠ "most frequent color" | Cluster by area-weighted visibility; keep `inferred` |
-| Viewer does not render the site's fonts | Specimens would help type decisions | Safe, sandboxed `@font-face` from stored files under a stricter CSP, if licensing allows |
+| Fonts are shown only when the file was captured | Heavy or licensed font files are skipped by the size limit | Per-kind budgets (fonts first); never fetch beyond limits |
 
 ---
 

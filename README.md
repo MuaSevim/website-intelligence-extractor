@@ -19,12 +19,13 @@ One folder, three ways to use it — pick whoever is reading:
 
 | For | Open | What it is |
 |---|---|---|
-| 👩‍🎨 **People** | `index.html` | A visual **control center**: overview, brand colors & type, content outline, media gallery, navigation & contact, plain-language coverage, raw explorer. Offline, light/dark, mobile-friendly. |
-| 🤖 **AI & tools** | `site-profile.json` | **Everything in one file**: identity, palette, typography, copy, links, media, coverage — observed facts kept apart from `basis:"inferred"` guesses. Schema included. |
+| 👩‍🎨 **People** | `index.html` | A visual **design board and control center**: palette by real use, contrast, type set in the site's own font, radii and shadows, the site's CSS tokens, logo and imagery, plus content, media, structure and plain-language coverage. Offline, light/dark, mobile-friendly. |
+| 🤖 **AI & tools** | `site-profile.json` · `design-tokens.json` · `tokens.css` | **Everything in one file** (identity, palette, type scale, copy, links, media, coverage; observed facts kept apart from `basis:"inferred"` guesses) plus **design tokens** in the W3C format and as CSS variables. Schema included. |
 | 📄 **Clients & docs** | `brief.md` | A readable summary you can paste into a proposal. |
 
-<p align="center"><img src="docs/images/control-center-overview.png" alt="Control center overview" width="820"></p>
-<p align="center"><img src="docs/images/control-center-brand-dark.png" alt="Brand tab in dark mode" width="400"> <img src="docs/images/control-center-media.png" alt="Media gallery" width="400"></p>
+<p align="center"><img src="docs/images/control-center-design.png" alt="Design board: screenshot, design DNA, palette" width="860"></p>
+<p align="center"><img src="docs/images/control-center-type.png" alt="Typography set in the captured font" width="425"> <img src="docs/images/control-center-dark.png" alt="Palette and contrast in dark mode" width="425"></p>
+<p align="center"><sub>Screenshots are of an invented, owned demo site (<code>--fixture --fixture-name brand</code>).</sub></p>
 
 ```
 exports/acme/

@@ -2,20 +2,24 @@
 
 Format follows Keep a Changelog; versions follow SemVer. Export schema versions are tracked separately in `docs/SCHEMA.md`.
 
-## [0.4.1-alpha.0] — 2026-12-20
+## [0.5.0-alpha.0] — 2026-12-20
+### Added
+- **Design board** (first tab of the control center), built like a brand guideline: design-DNA summary beside the screenshot; palette ribbon and swatches sized by real use (backgrounds by screen area, text by size and frequency, near-duplicates merged) with inferred roles (canvas, text, surface, accent, muted) and an honest "no accent: monochrome" result; **WCAG contrast of text on its actual backdrop**; type scale **set in the site's own captured font files**; corner-radius and shadow specimens; the site's own CSS variables and width breakpoints; logo candidates on the site's own background; imagery strip; one-click copy of CSS variables, Tailwind theme, token JSON and an AI prompt.
+- **`design-tokens.json`** (W3C design-token format) and **`tokens.css`** in every export.
+- **`site-profile.json` 1.1.0**: new `design` section (palette with shares and roles, contrast pairs, type scale, font faces, radii and shadows, site tokens, accent note).
+- **Manifest schema 1.3.0**: richer `style` findings (element tag, text/no text, occurrences, covered area, effective backdrop, letter-spacing, text-transform, border radius, box shadow) and a new `design-token` finding (CSS custom properties and breakpoints read from stylesheets).
+- **Logo evidence for inline SVGs** (header/nav placement, link to the home page, label or class naming the brand): wordmarks are now found.
+- New owned `brand` fixture (`--fixture --fixture-name brand`) that exercises every design extractor.
+- `docs/THESIS.md`: full spacex.com case study. `scripts/capture-figures.mjs`: renders documentation screenshots from any export.
+
 ### Changed
-- **Control-center redesign.** Sidebar layout, hairline rules, a single accent, monospace metadata, an instrument-style stat strip; light and dark; responsive. Same CSP and rendering rules (inert text, validated hrefs/paths/colors).
-- Default capture deadline is 30 s (was 15 s; hard maximum still 60 s).
+- Viewer redesigned (sidebar layout, hairline rules, one accent, light/dark, mobile). Tabs: Design, Content, Media, Structure, Coverage, Raw data. CSP now allows `font-src 'self'` so stored fonts can be shown; scripts, network and inline handlers remain forbidden.
+- Default capture deadline is 30 s (was 15 s; maximum still 60 s).
 
 ### Fixed
-- **Heavy pages no longer fail outright.** If `load` does not fire in time the capture continues with what rendered and records `PAGE_LOAD_SLOW` (status `partial`). Found on nasa.gov: 49 files fetched, 0 findings kept. Regression test added.
-- **Aggregate download budget.** Bytes of *rejected* oversized files (videos) are no longer charged against the 10 MB total, which had starved font downloads (SpaceX fonts stored: 2 → 9).
-- Skipped-request messages distinguish "file larger than 1 MB" from "total download limit used up" (small fonts were being reported as >1 MB).
-- Media detail panel heading wraps long file names.
-
-### Added
-- `docs/THESIS.md`: full case study of spacex.com (method, safety, findings, five real-world defects, limitations).
-- `scripts/capture-figures.mjs`: renders control-center screenshots from any export.
+- **Heavy pages no longer fail outright.** If `load` does not fire in time the capture continues with what rendered and records `PAGE_LOAD_SLOW` (status `partial`). Found on nasa.gov: 49 files fetched, 0 findings kept.
+- **Aggregate download budget.** Bytes of rejected oversized files (videos) were charged against the 10 MB total, starving font downloads (SpaceX fonts stored: 2 to 9).
+- Skipped-request messages distinguish "file larger than 1 MB" from "total download limit used up".
 
 ## [0.4.0-alpha.0] — 2026-12-20
 ### Added

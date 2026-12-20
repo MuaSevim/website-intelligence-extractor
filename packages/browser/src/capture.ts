@@ -4,7 +4,7 @@ import { Budgets, deriveStatus, ExecutionPlan, type FindingRecord, type Report }
 import { redactUrl } from '../../core/src/policy.js';
 import { inspect } from '../../extractors/src/inspect.js';
 import { inspectDetails } from '../../extractors/src/details.js';
-import { inspectCss } from '../../extractors/src/css.js';
+import { inspectCss, inspectTokens } from '../../extractors/src/css.js';
 import { externalSvgReferences } from '../../extractors/src/svg.js';
 import { FixtureTransport } from './transport.js';
 import { Registry } from './registry.js';
@@ -93,6 +93,7 @@ export async function capturePage(origin: string, directory: string, options: Ca
           else findings.push({ id: '', kind: 'image', url: redactUrl(reference.url), alt: '', role: 'background', usages: [{ pageUrl, discovery: 'network' }] });
         }
       } catch { registry.warn('CSS_PARSE_FAILED', `Stylesheet could not be fully parsed: ${redactUrl(url)}`); }
+      try { for (const token of inspectTokens(text)) findings.push({ id: '', kind: 'design-token', ...token, source: redactUrl(url), usages: [{ pageUrl, discovery: 'network' }] }); } catch { /* token extraction is best-effort; CSS_PARSE_FAILED above already reports unreadable stylesheets */ }
     }
     for (const url of [...new Set(downloads)].filter(u => !u.toLowerCase().startsWith('data:')).slice(0, plan.budgets.maxRequests)) {
       signal?.throwIfAborted(); controller.signal.throwIfAborted();
@@ -102,12 +103,12 @@ export async function capturePage(origin: string, directory: string, options: Ca
     for (const svg of details.svgs) {
       try {
         const external = new Map<string, string>();
-        for (const source of externalSvgReferences(svg).slice(0, 8)) {
+        for (const source of externalSvgReferences(svg.markup).slice(0, 8)) {
           const response = await registry.fetch(new URL(source, page.url()).href);
           if (response.status === 200) external.set(source, response.body.toString());
         }
-        const resource = await registry.store(pageUrl, Buffer.from(svg), 'image/svg+xml', external);
-        if (resource) findings.push({ id: '', kind: 'svg', resourceId: resource.id, usages: [{ pageUrl, discovery: 'dom' }] });
+        const resource = await registry.store(pageUrl, Buffer.from(svg.markup), 'image/svg+xml', external);
+        if (resource) findings.push({ id: '', kind: 'svg', resourceId: resource.id, ...(svg.hints.length >= 2 ? { roleHints: [{ role: 'logo-candidate', confidence: Math.min(0.9, 0.35 + svg.hints.length * 0.18), evidence: svg.hints }] } : {}), usages: [{ pageUrl, discovery: 'dom' }] });
       }
       catch { registry.warn('SVG_SKIPPED', 'Inline SVG rejected by passive-subset sanitizer'); }
     }

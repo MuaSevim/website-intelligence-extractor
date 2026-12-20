@@ -56,3 +56,41 @@ it('decodes inline data: images, drops empty ones and keeps manifests compact', 
   expect(out.map(f => (f as { url: string }).url)).toEqual([expect.stringMatching(/^data:image\/png;inline-[a-f0-9]{12}$/), 'https://a.test/x.png', 'data:inline-too-large']);
   expect((out[0] as { resourceId?: string }).resourceId).toBe('resource_0'); expect(stored).toHaveLength(1); expect(warnings).toEqual(['INLINE_ASSET_SKIPPED']);
 });
+
+import { buildDesign, buildTokenFiles, contrastRatio } from '../packages/exporter/src/design.js';
+
+const designUsage = [{ pageUrl: 'https://owned.invalid/', discovery: 'computed-style' as const }];
+type StyleFinding = Extract<FindingRecord, { kind: 'style' }>;
+const style = (over: Partial<StyleFinding>): StyleFinding => ({ id: 's', kind: 'style', color: 'rgb(0, 0, 0)', backgroundColor: 'rgba(0, 0, 0, 0)', fontFamily: 'Inter, sans-serif', fontSize: '16px', fontWeight: '400', lineHeight: '24px', usages: designUsage, ...over });
+
+it('derives a design system: area-weighted merged palette, honest accent, contrast on the real backdrop', () => {
+  const styles = [
+    style({ tag: 'section', hasText: false, color: '', backgroundColor: 'rgb(10, 10, 10)', area: 900000, occurrences: 4 }),
+    style({ tag: 'div', hasText: false, color: '', backgroundColor: 'rgb(12, 11, 10)', area: 100000, occurrences: 2 }), // near-duplicate of the canvas: merged
+    style({ tag: 'p', hasText: true, color: 'rgb(240, 240, 240)', backdrop: 'rgb(10, 10, 10)', occurrences: 8 }),
+    style({ tag: 'a', hasText: true, color: 'rgb(0, 0, 238)', backdrop: 'rgb(10, 10, 10)', occurrences: 3 }), // default browser link blue is not a brand accent
+    style({ tag: 'h1', hasText: true, color: 'rgb(240, 240, 240)', backdrop: 'rgb(255, 255, 255)', fontSize: '48px', fontWeight: '700', letterSpacing: '-1px', occurrences: 1 })
+  ];
+  const copy: Extract<FindingRecord, { kind: 'copy' }>[] = [{ id: 'c', kind: 'copy', text: 'A very long headline that goes on and on without any sign of stopping for ever and ever amen', tag: 'h1', usages: designUsage }];
+  const d = buildDesign({ styles, fonts: [], tokens: [], copy, resources: [] });
+  const canvas = d.palette.find(c => c.roles.includes('canvas'))!;
+  expect(canvas.hex).toBe('#0a0a0a'); expect(canvas.merged).toBe(1); expect(canvas.surfaceShare).toBeGreaterThan(0.95);
+  expect(d.palette.find(c => c.roles.includes('text'))?.hex).toBe('#f0f0f0');
+  expect(d.accent.detected).toBe(false); expect(d.palette.some(c => c.roles.includes('accent'))).toBe(false);
+  expect(d.palette.every(c => c.basis === 'inferred')).toBe(true);
+  // Light text on a white backdrop is a real failure and must be reported as such; the pair uses the backdrop, not the canvas.
+  const bad = d.contrast.find(c => c.background === '#ffffff')!; expect(bad.aa).toBe(false); expect(bad.ratio).toBeLessThan(1.5);
+  expect(contrastRatio([0, 0, 0], [255, 255, 255])).toBeCloseTo(21, 0);
+  const h1 = d.typeScale[0]!; expect(h1.tag).toBe('h1'); expect(h1.role).toBe('heading'); expect(h1.sample!.endsWith('…')).toBe(true); expect(h1.sample!.length).toBeLessThanOrEqual(91);
+});
+
+it('exports design tokens as W3C JSON and CSS, with inferred names and no raw page strings in selectors', () => {
+  const styles = [style({ tag: 'section', hasText: false, color: '', backgroundColor: 'rgb(255, 255, 255)', area: 100000, occurrences: 1 }), style({ tag: 'div', hasText: false, color: '', backgroundColor: 'rgb(255, 90, 31)', area: 10, occurrences: 1, borderRadius: '12px', boxShadow: 'rgba(0, 0, 0, 0.2) 0px 4px 12px 0px' }), style({ tag: 'p', hasText: true, backdrop: 'rgb(255, 255, 255)', occurrences: 2 })];
+  const tokens: Extract<FindingRecord, { kind: 'design-token' }>[] = [{ id: 't', kind: 'design-token', name: '--brand', value: '#ff5a1f', tokenType: 'custom-property', scope: ':root', source: 'https://owned.invalid/a.css?token=secret', usages: designUsage }, { id: 'u', kind: 'design-token', name: 'min-width', value: '768px', tokenType: 'breakpoint', source: 'https://owned.invalid/a.css', usages: designUsage }];
+  const report: Report = { status: 'success', entries: [], requests: [], counts: { resources: 0, findings: 0 }, unsupported: [] };
+  const profile = buildProfile({ url: 'https://owned.invalid/', capturedAt: '2026-01-01T00:00:00.000Z', resources: [], findings: [...styles, ...tokens], report });
+  expect(profile.profileVersion).toBe('1.1.0'); expect(profile.design.tokens.every(t => !t.source.includes('secret'))).toBe(true);
+  const files = buildTokenFiles(profile); const json = JSON.parse(files.json);
+  expect(json.color.accent.$type).toBe('color'); expect(json.radius['r-1'].$value).toBe('12px'); expect(json.breakpoint['min-width-768px'].$value).toBe('768px'); expect(json['site-custom-properties'].brand.$value).toBe('#ff5a1f');
+  expect(files.css).toContain(':root {'); expect(files.css).toMatch(/--color-accent: #ff5a1f;/); expect(files.css).toContain('--radius-1: 12px;');
+});

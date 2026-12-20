@@ -149,9 +149,11 @@
 - Inline `data:` handling covers `<img>`, CSS background and icon references, not `data:` srcset.
 - Real-site compatibility is based on two live pages; treat as alpha.
 
-## 0.4.1-alpha.0 — viewer redesign, thesis case study, real-site bug sweep (2026-12-20)
-- Redesigned the control center (sidebar instrument-panel look; light/dark/mobile checked with screenshots of real SpaceX data; 0 network requests, 0 console errors).
-- Live captures (user-approved, one page each, robots.txt read first): spacex.com (desktop, mobile, dark), rocketlabcorp.com (partial, 54 files / 392 findings), nasa.gov. blueorigin.com NOT captured: its robots.txt request was answered with a bot-verification checkpoint; treated as a protection signal.
-- Bugs found and fixed: `load` timeout discarding whole captures (nasa.gov), aggregate-budget accounting of rejected files starving fonts, mislabelled size-limit message. Tests: 51 passing (new: slow-load regression, aggregate message).
-- Docs: `docs/THESIS.md` (spacex.com), `scripts/capture-figures.mjs`. SpaceX figures are generated locally in `exports/thesis/figures` and deliberately not committed.
-- Known gaps (documented in the thesis): no logo candidate for inline-SVG wordmarks; no video/animation capture; one page per run by default; fixed 1 MB/10 MB budgets. Local gates all green (typecheck, lint, 51 tests, package check, Docker isolation).
+## 0.5.0-alpha.0 — design board, design tokens, real-site bug sweep (2026-12-20)
+- **Design capture:** style samples are aggregated with occurrences, on-screen area, element tag, effective backdrop, letter-spacing, text-transform, radius, shadow; site CSS custom properties and breakpoints are parsed from stylesheets; inline-SVG logo evidence. Manifest schema 1.3.0, profile 1.1.0 (`design` section). New exports `design-tokens.json` (W3C format) and `tokens.css`.
+- **Viewer rebuilt around a Design board** (palette by real use, contrast on real backdrops, type in the site's own fonts under `font-src 'self'`, radii/shadows, tokens, logo/imagery, copy buttons for CSS/Tailwind/JSON). Tabs: Design, Content, Media, Structure, Coverage, Raw data. Light/dark/mobile checked with screenshots; hostile radius/shadow/letter-spacing/CSS-variable values proven inert by test.
+- New owned `brand` fixture; docs screenshots regenerated from it (`docs/images/control-center-*.png`). SpaceX figures are generated locally only (`scripts/capture-figures.mjs`) and are not committed.
+- Live captures (user-approved, one page each, robots.txt read first): spacex.com (desktop, mobile, dark, final design capture), rocketlabcorp.com, nasa.gov. blueorigin.com NOT captured: its robots.txt request was answered with a bot-verification checkpoint, treated as a protection signal.
+- Bugs found and fixed: `load` timeout discarding whole captures (nasa.gov), rejected files charged to the aggregate budget (starved fonts), mislabelled size-limit message, backdrop-less contrast, default-link-blue as accent, white as "muted", invisible logo on light checker, nav count class collision.
+- Docs: `docs/THESIS.md` (spacex.com), USAGE, SCHEMA, README, CHANGELOG updated.
+- Known gaps: contrast over photos/video not measured; inline `<style>` tokens not read; no video/animation capture; one page per run by default; fixed 1 MB/10 MB budgets.

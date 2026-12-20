@@ -38,19 +38,20 @@ Every export has three front doors:
 
 | Tab | Use it to |
 |---|---|
-| **Overview** | See status, key counts, the screenshot, palette and headlines at a glance |
-| **Brand** | Copy colors (click a swatch), study type sizes/weights, review logo candidates |
+| **Design** | The whole look in one scrolling board: *design DNA* summary, **palette ranked by real use** (click to copy HEX/RGB/HSL), **contrast** of text on its real background, **type scale set in the site's own font**, corner radii and shadows, the site's own **CSS variables and breakpoints**, logo candidates on the site's background, imagery, headline voice. One-click copy of CSS variables, Tailwind theme, token JSON and an AI prompt |
 | **Content** | Read the page outline and all copy; filter by region; reveal hidden or cookie-banner text |
 | **Media** | Browse images/SVG/fonts, switch preview background, open details & provenance |
-| **Navigation** | Internal/external links, social profiles (inferred), emails & phones |
+| **Structure** | Internal/external links, social profiles (inferred), emails & phones |
 | **Coverage** | Understand blocked or skipped items in plain language — *read before relying on it* |
-| **Explorer** | Search every raw record |
+| **Raw data** | Search every raw record |
 
 **`site-profile.json` — one file for AI and tools.** Everything above in a single structured document (`profileVersion 1.0.0`, schema in `schemas.json`). Items with `basis: "inferred"` are heuristics; `coverage` says what is missing. Hand it to an AI with a prompt like:
 
 > *You are given site-profile.json, an observed capture of this website. Treat `basis:"inferred"` as hypotheses and read `coverage` first. Summarize their positioning, audience, offering and visual identity, then propose an original site structure. Do not reuse their copy, logos, fonts or images.*
 
-(The control center's Overview tab has a "Copy an AI prompt starter" button.)
+(The Design tab has "Copy an AI prompt starter", "Copy CSS variables", "Copy token JSON" and "Copy Tailwind config" buttons.)
+
+**`design-tokens.json` and `tokens.css` — for designers and developers.** The palette (with roles), font families, type sizes, radii, shadows, breakpoints and the site's own `:root` custom properties in the W3C design-token format and as plain CSS variables. Values are observed, names and roles are heuristics. Fonts, logos and imagery still belong to their owners.
 
 **`brief.md` — a readable summary** for proposals and handoffs.
 
@@ -87,7 +88,7 @@ Everything below is **information the company itself publishes**. The tool captu
 1. Capture the home page (desktop), then mobile + dark if the brand matters.
 2. Run a 3–5 page `--scope site` crawl for the About / Products / Pricing / Contact pages.
 3. Read the **Coverage** tab, then browse **Content** and search for keywords (pricing, "enterprise", "careers").
-4. Pull colors/fonts/logos from the **Brand** tab (or `site-profile.json`) into your brand notes — checking licenses first.
+4. Pull colors/fonts/logos from the **Design** tab (or `design-tokens.json` / `site-profile.json`) into your brand notes — checking licenses first.
 5. Record the capture date from `manifest.json` (`capturedAt`) — websites change.
 
 ### What this tool will **not** do (on purpose)

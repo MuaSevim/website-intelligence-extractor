@@ -1,5 +1,6 @@
 import { SiteProfile, type FindingRecord, type PageRecord, type Report, type ResourceRecord, type SiteProfileRecord } from '../../core/src/schemas.js';
 import { redactUrl } from '../../core/src/policy.js';
+import { buildDesign, parseColor } from './design.js';
 
 export interface ProfileInput { url: string; capturedAt: string; resources: ResourceRecord[]; findings: FindingRecord[]; report: Report; pages?: PageRecord[]; viewport?: 'desktop' | 'mobile'; colorScheme?: 'light' | 'dark' }
 
@@ -11,15 +12,7 @@ const SOCIAL: Array<[RegExp, string]> = [
   [/(^|\.)pinterest\.com$/, 'Pinterest'], [/(^|\.)reddit\.com$/, 'Reddit'], [/(^|\.)discord\.(gg|com)$/, 'Discord'], [/(^|\.)t\.me$/, 'Telegram'], [/(^|\.)medium\.com$/, 'Medium']
 ];
 
-export function parseColor(css: string): { hex?: string; alpha: number } {
-  const match = /^rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})(?:[\s,/]+([\d.]+%?))?\s*\)$/i.exec(css.trim());
-  if (!match) return { alpha: 1 };
-  const [r, g, b] = [match[1], match[2], match[3]].map(v => Math.min(255, Number(v))) as [number, number, number];
-  let alpha = 1;
-  if (match[4] !== undefined) alpha = match[4].endsWith('%') ? Number.parseFloat(match[4]) / 100 : Number.parseFloat(match[4]);
-  if (!Number.isFinite(alpha)) alpha = 1;
-  return { hex: '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join(''), alpha: Math.max(0, Math.min(1, alpha)) };
-}
+export { parseColor };
 
 const host = (value: string) => { try { return new URL(value).hostname.toLowerCase().replace(/^www\./, ''); } catch { return ''; } };
 const firstFamily = (stack: string) => (stack.split(',')[0] ?? '').trim().replace(/^["']|["']$/g, '');
@@ -54,13 +47,15 @@ export function buildProfile(input: ProfileInput): SiteProfileRecord {
   const images = findings.filter((f): f is Extract<FindingRecord, { kind: 'image' }> => f.kind === 'image');
   const copy = findings.filter((f): f is Extract<FindingRecord, { kind: 'copy' }> => f.kind === 'copy');
   const styles = findings.filter((f): f is Extract<FindingRecord, { kind: 'style' }> => f.kind === 'style');
+  const tokens = findings.filter((f): f is Extract<FindingRecord, { kind: 'design-token' }> => f.kind === 'design-token');
+  const svgFindings = findings.filter((f): f is Extract<FindingRecord, { kind: 'svg' }> => f.kind === 'svg');
   const fonts = findings.filter((f): f is Extract<FindingRecord, { kind: 'font' }> => f.kind === 'font');
   const links = findings.filter((f): f is Extract<FindingRecord, { kind: 'link' }> => f.kind === 'link');
 
   // Colors: observed computed values, ranked by how often they were sampled.
   const colorMap = new Map<string, { asText: number; asBackground: number }>();
-  const bump = (css: string, field: 'asText' | 'asBackground') => { const e = colorMap.get(css) ?? { asText: 0, asBackground: 0 }; e[field]++; colorMap.set(css, e); };
-  for (const s of styles) { bump(s.color, 'asText'); bump(s.backgroundColor, 'asBackground'); }
+  const bump = (css: string, field: 'asText' | 'asBackground', n: number) => { const e = colorMap.get(css) ?? { asText: 0, asBackground: 0 }; e[field] += n; colorMap.set(css, e); };
+  for (const s of styles) { const n = s.occurrences ?? 1; if (s.hasText !== false) bump(s.color, 'asText', n); bump(s.backgroundColor, 'asBackground', n); }
   const colors = [...colorMap.entries()].map(([css, n]) => ({ css, ...parseColor(css), ...n, total: n.asText + n.asBackground })).filter(c => c.alpha > 0)
     .sort((a, b) => b.total - a.total || a.css.localeCompare(b.css)).slice(0, 40).map(c => ({ css: c.css, ...(c.hex ? { hex: c.hex } : {}), alpha: Number(c.alpha.toFixed(2)), asText: c.asText, asBackground: c.asBackground, total: c.total }));
   const opaque = colors.filter(c => c.alpha === 1 && c.hex);
@@ -70,9 +65,10 @@ export function buildProfile(input: ProfileInput): SiteProfileRecord {
   // Typography
   const families = new Map<string, { uses: number; styles: Map<string, { fontSize: string; fontWeight: string; lineHeight: string; count: number }> }>();
   for (const s of styles) {
-    const family = firstFamily(s.fontFamily); if (!family) continue;
-    const entry = families.get(family) ?? { uses: 0, styles: new Map() }; entry.uses++;
-    const key = `${s.fontSize}|${s.fontWeight}|${s.lineHeight}`; const st = entry.styles.get(key) ?? { fontSize: s.fontSize, fontWeight: s.fontWeight, lineHeight: s.lineHeight, count: 0 }; st.count++; entry.styles.set(key, st);
+    if (s.hasText === false) continue;
+    const family = firstFamily(s.fontFamily); if (!family) continue; const n = s.occurrences ?? 1;
+    const entry = families.get(family) ?? { uses: 0, styles: new Map() }; entry.uses += n;
+    const key = `${s.fontSize}|${s.fontWeight}|${s.lineHeight}`; const st = entry.styles.get(key) ?? { fontSize: s.fontSize, fontWeight: s.fontWeight, lineHeight: s.lineHeight, count: 0 }; st.count += n; entry.styles.set(key, st);
     families.set(family, entry);
   }
   const typography = [...families.entries()].sort((a, b) => b[1].uses - a[1].uses).slice(0, 12).map(([family, e]) => ({
@@ -81,10 +77,10 @@ export function buildProfile(input: ProfileInput): SiteProfileRecord {
   }));
 
   // Brand marks
-  const logoCandidates = images.filter(i => i.roleHints?.some(h => h.role === 'logo-candidate')).map(i => {
+  const logoCandidates = [...images, ...svgFindings].filter(i => i.roleHints?.some(h => h.role === 'logo-candidate')).map(i => {
     const hint = i.roleHints!.find(h => h.role === 'logo-candidate')!; const resource = i.resourceId ? byId.get(i.resourceId) : undefined;
-    return { basis: 'inferred' as const, confidence: Number(hint.confidence.toFixed(2)), evidence: hint.evidence, url: i.url, alt: i.alt, ...(resource ? { localPath: resource.localPath } : {}) };
-  }).sort((a, b) => b.confidence - a.confidence);
+    return { basis: 'inferred' as const, confidence: Number(hint.confidence.toFixed(2)), evidence: hint.evidence, url: i.kind === 'image' ? i.url : (resource ? redactUrl(resource.url) : ''), alt: i.kind === 'image' ? i.alt : 'inline SVG', ...(resource ? { localPath: resource.localPath } : {}) };
+  }).filter((c, i, all) => all.findIndex(o => o.localPath === c.localPath && (c.localPath || o.url === c.url)) === i).sort((a, b) => b.confidence - a.confidence);
   const icons = images.filter(i => i.role === 'icon').map(i => ({ url: i.url, ...(i.resourceId && byId.get(i.resourceId) ? { localPath: byId.get(i.resourceId)!.localPath } : {}) }));
 
   // Content
@@ -125,7 +121,7 @@ export function buildProfile(input: ProfileInput): SiteProfileRecord {
 
   const blocked = report.requests.filter(r => r.outcome === 'blocked').map(r => ({ method: r.method, url: r.url }));
   return SiteProfile.parse({
-    profileVersion: '1.0.0', about: ABOUT,
+    profileVersion: '1.1.0', about: ABOUT,
     site: { url: redactUrl(input.url), host: siteHost, capturedAt: input.capturedAt, status: report.status, title: meta?.title ?? '', description: meta?.description ?? '', pagesCaptured: input.pages?.length ?? 1, ...(input.viewport ? { viewport: input.viewport } : {}), ...(input.colorScheme ? { colorScheme: input.colorScheme } : {}) },
     identity: { openGraph: structured?.openGraph ?? {}, structuredData: structured ? jsonLdSummary(structured.jsonLd) : [] },
     brand: {
@@ -135,13 +131,14 @@ export function buildProfile(input: ProfileInput): SiteProfileRecord {
     },
     content: { headlines, sections, counts: { blocks: visible.length, words: visible.reduce((n, c) => n + words(c.text), 0), hidden: copy.filter(c => c.hidden).length, consentCandidates: copy.filter(c => c.consentCandidate).length } },
     navigation: { internal, external, social, contact: { emails: [...emails], phones: [...phones] } },
+    design: buildDesign({ styles, fonts, tokens, copy, resources }),
     media, pages: input.pages ?? [],
     coverage: {
       status: report.status, resources: resources.length, findings: findings.length, requestsObserved: report.requests.length, requestsBlocked: blocked,
       warnings: report.entries.map(e => ({ code: e.code, message: e.message })), unsupported: report.unsupported,
       caveat: report.status === 'success' ? 'Success means the capture finished within its declared scope and limits, not that the whole website was covered.' : 'Partial/failed: some requested items were not captured. See warnings and blocked requests.'
     },
-    files: { viewer: 'index.html', manifest: 'manifest.json', report: 'report.json', brief: 'brief.md', plainText: 'copy/text-flat.txt' },
+    files: { viewer: 'index.html', manifest: 'manifest.json', report: 'report.json', brief: 'brief.md', plainText: 'copy/text-flat.txt', tokens: 'design-tokens.json', tokensCss: 'tokens.css' },
     rights: RIGHTS
   });
 }
@@ -179,6 +176,9 @@ ${list(type)}
 
 Logo candidates (*inferred*): ${p.brand.logoCandidates.length ? p.brand.logoCandidates.map(l => `${l.localPath ?? l.url} (confidence ${l.confidence}: ${l.evidence.join('; ')})`).join('; ') : 'none'}
 
+## Design system (inferred from observed styles)
+${designBrief(p)}
+
 ## Assets
 ${p.media.filter(m => m.kind !== 'font').length} images/SVG/screenshots and ${p.media.filter(m => m.kind === 'font').length} font files are stored under \`media/\`. Open \`index.html\` for the visual control center or \`site-profile.json\` for the machine-readable version of everything above.
 
@@ -186,4 +186,21 @@ ${p.media.filter(m => m.kind !== 'font').length} images/SVG/screenshots and ${p.
 ${p.coverage.requestsBlocked.length} request(s) were blocked or failed; ${p.coverage.warnings.length} warning(s). Not supported: ${p.coverage.unsupported.join(', ') || 'n/a'}.
 ${list(p.coverage.warnings.slice(0, 15).map(w => `${w.code}: ${w.message}`))}
 `;
+}
+
+function designBrief(p: SiteProfileRecord): string {
+  const d = p.design;
+  const palette = d.palette.slice(0, 8).map(c => `\`${c.hex}\` — ${(c.share * 100).toFixed(0)}% share${c.roles.length ? ` (inferred: ${c.roles.join(', ')})` : ''}`);
+  const scale = d.typeScale.slice(0, 8).map(t => `${t.tag} · ${t.family} ${t.fontSize}/${t.fontWeight}, line ${t.lineHeight}${t.letterSpacing !== 'normal' ? `, tracking ${t.letterSpacing}` : ''}${t.textTransform !== 'none' ? `, ${t.textTransform}` : ''} (${t.occurrences}×)`);
+  const weak = d.contrast.filter(c => !c.aa).slice(0, 3).map(c => `${c.foreground} on ${c.background} = ${c.ratio}:1`);
+  return `Accent: ${d.accent.note}
+Palette:
+${list(palette)}
+
+Type scale (largest first):
+${list(scale)}
+
+Shape: radii ${d.shape.radii.map(r => r.value).slice(0, 4).join(', ') || 'none observed'}; shadows ${d.shape.shadows.length ? d.shape.shadows.length + ' distinct' : 'none observed'}.
+Contrast pairs below WCAG AA (4.5:1): ${weak.length ? weak.join('; ') : 'none among observed pairs'}.
+Site-declared CSS tokens: ${d.tokens.filter(t => t.tokenType === 'custom-property').length} custom properties, ${d.tokens.filter(t => t.tokenType === 'breakpoint').length} width breakpoints. Machine-readable: \`design-tokens.json\`, \`tokens.css\`.`;
 }

@@ -19,7 +19,8 @@ export const Finding = z.discriminatedUnion('kind', [
   z.strictObject({ ...base, kind: z.literal('metadata'), title: z.string(), description: z.string() }),
   z.strictObject({ ...base, kind: z.literal('svg'), resourceId: z.string() }),
   z.strictObject({ ...base, kind: z.literal('font'), url: z.string(), family: z.string(), weight: z.string(), style: z.string(), resourceId: z.string().optional() }),
-  z.strictObject({ ...base, kind: z.literal('style'), color: z.string(), backgroundColor: z.string(), fontFamily: z.string(), fontSize: z.string(), fontWeight: z.string(), lineHeight: z.string() }),
+  z.strictObject({ ...base, kind: z.literal('style'), color: z.string(), backgroundColor: z.string(), fontFamily: z.string(), fontSize: z.string(), fontWeight: z.string(), lineHeight: z.string(), tag: z.string().optional(), hasText: z.boolean().optional(), backdrop: z.string().optional(), occurrences: z.number().int().positive().optional(), area: z.number().nonnegative().optional(), letterSpacing: z.string().optional(), textTransform: z.string().optional(), borderRadius: z.string().optional(), boxShadow: z.string().optional() }),
+  z.strictObject({ ...base, kind: z.literal('design-token'), name: z.string().max(200), value: z.string().max(400), tokenType: z.enum(['custom-property', 'breakpoint']), scope: z.string().max(120).optional(), source: z.string().max(500) }),
   z.strictObject({ ...base, kind: z.literal('link'), url: z.string(), text: z.string() }),
   z.strictObject({ ...base, kind: z.literal('structured-metadata'), openGraph: z.record(z.string(), z.string()), jsonLd: z.array(z.string()) })
 ]);
@@ -27,10 +28,10 @@ export const Diagnostic = z.strictObject({ phase: z.enum(['policy', 'capture', '
 export const NetworkObservation = z.strictObject({ url: z.string(), method: z.string(), status: z.number().int().optional(), bytes: z.number().int().nonnegative(), outcome: z.enum(['received', 'blocked']) });
 export const Diagnostics = z.strictObject({ status: z.enum(['success', 'partial', 'failed']), entries: z.array(Diagnostic), requests: z.array(NetworkObservation), unsupported: z.array(z.string()), counts: z.strictObject({ resources: z.number().int().nonnegative(), findings: z.number().int().nonnegative() }) });
 export const PageSummary = z.strictObject({ url: z.string(), status: z.enum(['success', 'partial', 'failed']), resources: z.number().int().nonnegative(), findings: z.number().int().nonnegative() });
-export const ExportManifest = z.strictObject({ schemaVersion: z.literal('1.2.0'), sourceUrl: z.string(), capturedAt: z.iso.datetime(), resources: z.array(Resource), findings: z.array(Finding), pages: z.array(PageSummary).max(5).optional(), files: z.array(SafePath) });
+export const ExportManifest = z.strictObject({ schemaVersion: z.literal('1.3.0'), sourceUrl: z.string(), capturedAt: z.iso.datetime(), resources: z.array(Resource), findings: z.array(Finding), pages: z.array(PageSummary).max(5).optional(), files: z.array(SafePath) });
 const Count = z.number().int().nonnegative();
 export const SiteProfile = z.strictObject({
-  profileVersion: z.literal('1.0.0'),
+  profileVersion: z.literal('1.1.0'),
   about: z.string(),
   site: z.strictObject({ url: z.string(), host: z.string(), capturedAt: z.string(), status: z.enum(['success', 'partial', 'failed']), title: z.string(), description: z.string(), pagesCaptured: Count, viewport: z.enum(['desktop', 'mobile']).optional(), colorScheme: z.enum(['light', 'dark']).optional() }),
   identity: z.strictObject({
@@ -55,6 +56,19 @@ export const SiteProfile = z.strictObject({
     social: z.array(z.strictObject({ network: z.string(), text: z.string(), url: z.string(), basis: z.literal('inferred') })),
     contact: z.strictObject({ emails: z.array(z.string()), phones: z.array(z.string()) })
   }),
+  design: z.strictObject({
+    note: z.string(),
+    palette: z.array(z.strictObject({
+      hex: z.string(), rgb: z.tuple([z.number(), z.number(), z.number()]), hsl: z.tuple([z.number(), z.number(), z.number()]),
+      share: z.number(), surfaceShare: z.number(), textShare: z.number(), asText: Count, asBackground: Count, roles: z.array(z.enum(['canvas', 'text', 'surface', 'accent', 'muted'])), basis: z.literal('inferred'), merged: Count
+    })),
+    contrast: z.array(z.strictObject({ foreground: z.string(), background: z.string(), ratio: z.number(), aa: z.boolean(), aaLarge: z.boolean(), aaa: z.boolean(), occurrences: Count })),
+    typeScale: z.array(z.strictObject({ role: z.enum(['heading', 'text', 'interface']), tag: z.string(), family: z.string(), fontSize: z.string(), fontWeight: z.string(), lineHeight: z.string(), letterSpacing: z.string(), textTransform: z.string(), occurrences: Count, sample: z.string().optional() })),
+    fontFaces: z.array(z.strictObject({ family: z.string(), weight: z.string(), style: z.string(), localPath: z.string(), format: z.string() })),
+    shape: z.strictObject({ radii: z.array(z.strictObject({ value: z.string(), occurrences: Count })), shadows: z.array(z.strictObject({ value: z.string(), occurrences: Count })) }),
+    tokens: z.array(z.strictObject({ name: z.string(), value: z.string(), tokenType: z.enum(['custom-property', 'breakpoint']), scope: z.string().optional(), source: z.string() })),
+    accent: z.strictObject({ detected: z.boolean(), note: z.string() })
+  }),
   media: z.array(z.strictObject({ id: z.string(), kind: z.enum(['image', 'svg', 'font', 'screenshot']), localPath: z.string(), url: z.string(), mimeType: z.string(), bytes: Count, sha256: z.string(), representation: z.enum(['original', 'sanitized', 'rendered']), alt: z.string().optional(), width: z.number().optional(), height: z.number().optional(), role: z.string().optional(), usedBy: Count })),
   pages: z.array(PageSummary),
   coverage: z.strictObject({
@@ -63,7 +77,7 @@ export const SiteProfile = z.strictObject({
     warnings: z.array(z.strictObject({ code: z.string(), message: z.string() })), unsupported: z.array(z.string()),
     caveat: z.string()
   }),
-  files: z.strictObject({ viewer: z.string(), manifest: z.string(), report: z.string(), brief: z.string(), plainText: z.string() }),
+  files: z.strictObject({ viewer: z.string(), manifest: z.string(), report: z.string(), brief: z.string(), plainText: z.string(), tokens: z.string(), tokensCss: z.string() }),
   rights: z.string()
 });
 export const contracts = { ExecutionPlan, Resource, Finding, ExportManifest, Diagnostics, SiteProfile };

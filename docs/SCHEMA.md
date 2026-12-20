@@ -20,6 +20,13 @@ Strict 1.0.0 consumers must explicitly upgrade to accept 1.1.0 and its new union
 - Crawl exports include `structure/pages.json`, `structure/navigation.json` and `copy/global.json`. Hidden/consent-candidate copy is additionally indexed in separate JSON files. `index.html` is a generated inert viewer, not source-site HTML.
 - Strict versioned consumers must opt into 1.2.0. Schema migration tooling and a stable third-party plugin API remain release work; the alpha does not silently reinterpret older manifests.
 
+## 1.3.0 (design capture)
+
+- `style` findings gain optional `tag`, `hasText`, `occurrences`, `area` (summed on-screen px² of the elements sharing the style), `backdrop` (effective background color behind text), `letterSpacing`, `textTransform`, `borderRadius`, `boxShadow`. Identical styles are now aggregated into one finding with an occurrence count instead of being dropped.
+- New `design-token` finding: `name`, `value`, `tokenType` (`custom-property` or `breakpoint`), optional `scope` (selector) and `source` (stylesheet URL, redacted). Parsed from readable stylesheets only; inline `<style>` blocks are not read.
+- Inline SVG findings may carry `roleHints` (`logo-candidate`) with their evidence.
+- Strict consumers must opt into 1.3.0.
+
 ## Compatibility policy (1.0 release track)
 
 - `schemaVersion` is semver-like. **Patch**: documentation or non-structural clarification only. **Minor**: additive optional fields or new finding variants; strict consumers must opt in. **Major**: removals, renames or meaning changes.
@@ -27,11 +34,12 @@ Strict 1.0.0 consumers must explicitly upgrade to accept 1.1.0 and its new union
 - From 1.0.0, a minor bump will not break lenient consumers that ignore unknown fields/variants, and breaking changes will be listed in `CHANGELOG.md` with the schema major bump.
 - Every export embeds its own JSON Schemas in `schemas.json`.
 
-## Site profile 1.0.0 (`site-profile.json`)
+## Site profile 1.1.0 (`site-profile.json`)
 
 A single self-describing file built from the manifest and report so AI agents and tools need not join several files. Validated with the `SiteProfile` schema embedded in `schemas.json`.
 
-- Top level: `profileVersion`, `about`, `site`, `identity`, `brand`, `content`, `navigation`, `media`, `pages`, `coverage`, `files`, `rights`.
+- Top level: `profileVersion`, `about`, `site`, `identity`, `brand`, `content`, `navigation`, **`design`** (new in 1.1.0), `media`, `pages`, `coverage`, `files`, `rights`.
+- **`design`**: `palette` (hex, rgb, hsl, `share`, `surfaceShare`, `textShare`, inferred `roles`, `merged` count), `contrast` (observed text/backdrop pairs with WCAG ratio and AA/AAA flags), `typeScale` (merged text styles with role, tag, family, size, weight, line height, letter-spacing, transform, occurrences, sample), `fontFaces` (stored font files), `shape` (radii, shadows with element counts), `tokens` (the site's own CSS custom properties and breakpoints), `accent` (detected or an honest note that the site is monochrome). Also exported as `design-tokens.json` (W3C format) and `tokens.css`.
 - **Observed vs inferred:** colors, type, copy, links and media are observations. Anything labelled `basis: "inferred"` (logo candidates, palette summary, social-network classification) is a heuristic with evidence — treat as a hypothesis.
 - **Coverage first:** `coverage.status`, `requestsBlocked`, `warnings` and `unsupported` describe what is missing. `success` means finished within declared limits, never whole-site coverage.
 - Asset files are referenced by relative `localPath` inside the export. Versioning follows the compatibility policy above; adding optional fields is a minor bump.
