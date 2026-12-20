@@ -96,7 +96,7 @@ The package contains compiled runtime modules, bundled fixture assets, package m
 ## Limits and safety
 
 - Public URLs require the isolation runtime; private destinations fail closed in the broker. There is no general `--allow-private`, authentication mode, CAPTCHA bypass or arbitrary clicking.
-- One page; up to 1,800 px scrolling; 2,000 elements per bounded inspection pass; 100 requests; four concurrent HTTP fetches; 1 MB per response; 10 MB aggregate responses; 20 MB uncompressed export. Capture deadline is 15 seconds, browser launch has a separate 15-second timeout, and HTTP operations have five-second deadlines.
+- One page; up to 1,800 px scrolling; 2,000 elements per bounded inspection pass; 100 requests; four concurrent HTTP fetches; 1 MB per response; 10 MB aggregate responses; 20 MB uncompressed export. Capture deadline is 30 seconds (configurable up to 60), browser launch has a separate timeout, and HTTP operations have five-second deadlines.
 - ZIP assembly and captured bodies use bounded memory; this is not a streaming large-site exporter.
 - PNG/JPEG/GIF/WebP/AVIF signatures are recognized, with byte originals preserved. SVG symbol/use reconstruction is bounded and cycle-checked; arbitrary cross-file dependency graphs and style-dependent reconstruction remain limited. Data/blob responsive sources, nested CSS imports and closed Shadow DOM are unsupported. SVG removal produces partial diagnostics.
 - Supplemental asset redirects are skipped with diagnostics. The broker pins validated addresses to prevent re-resolution at connection time, and container networking blocks browser background egress; these are separate controls from Playwright routing. Independent security review and broader real-site compatibility checks remain release work.

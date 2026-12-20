@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const Budgets = z.strictObject({
-  timeMs: z.number().int().min(100).max(60000).default(15000),
+  timeMs: z.number().int().min(100).max(60000).default(30000),
   maxResponseBytes: z.number().int().positive().max(10000000).default(1000000),
   maxTotalBytes: z.number().int().positive().max(50000000).default(10000000),
   maxRequests: z.number().int().positive().max(500).default(100),

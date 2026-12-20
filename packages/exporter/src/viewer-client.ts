@@ -163,6 +163,7 @@ var WHY={
   SVG_SKIPPED:['SVG rejected','An inline SVG could not be made safe and was skipped.'],
   ASSET_REDIRECT:['Redirect skipped','A supplemental asset redirected; redirects are not followed for safety.'],
   HTTP_ERROR:['HTTP error','A resource returned an error status.'],
+  PAGE_LOAD_SLOW:['Page was slow to finish loading','The page kept loading media after the wait limit. The capture continued with what had rendered by then, so lower parts of the page may be thinner.'],
   SCREENSHOT_LIMIT:['Screenshot too large','The screenshot exceeded the per-file size limit.']
 };
 renderers.coverage=function(){

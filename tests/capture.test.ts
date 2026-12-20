@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { createServer } from 'node:http';
 import { unzipSync } from 'fflate';
 import { startFixture, pixel } from '../fixtures/server.js';
-import { captureFixture } from '../packages/browser/src/capture.js';
+import { captureFixture, capturePage } from '../packages/browser/src/capture.js';
 import { FixtureTransport } from '../packages/browser/src/transport.js';
 import { prepareOutput, exportCapture } from '../packages/exporter/src/export.js';
 import { Budgets, ExportManifest, Diagnostics } from '../packages/core/src/schemas.js';
@@ -64,3 +64,23 @@ it('closes Chromium and returns a failed report on cancellation', async () => {
   try { const controller = new AbortController(); controller.abort(); const result = await captureFixture(fixture.origin, root, controller.signal); expect(result.report.status).toBe('failed'); expect(result.resources).toHaveLength(0); }
   finally { await fixture.close(); await rm(root, { recursive: true, force: true }); }
 });
+
+it('keeps the capture, as partial, when the page is slow to finish loading', async () => {
+  const sockets = new Set<import('node:net').Socket>();
+  const server = createServer((req, res) => {
+    if (req.url === '/hang.png') return; // never answered: the page cannot fire `load` until the broker gives up
+    res.writeHead(200, { 'content-type': 'text/html' }).end('<!doctype html><title>Slow page</title><h1>Hello from a slow page</h1><img src="/hang.png" alt="never arrives">');
+  });
+  server.on('connection', socket => { sockets.add(socket); socket.on('close', () => sockets.delete(socket)); });
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address(); if (!address || typeof address === 'string') throw new Error('bind failed');
+  const root = await mkdtemp(join(tmpdir(), 'wie-slow-'));
+  try {
+    const directory = await prepareOutput(join(root, 'capture'));
+    const result = await capturePage(`http://127.0.0.1:${address.port}`, directory, { budgets: { timeMs: 6000 } });
+    expect(result.report.entries.map(e => e.code)).toContain('PAGE_LOAD_SLOW');
+    expect(result.report.entries.map(e => e.code)).not.toContain('CAPTURE_FAILED');
+    expect(result.report.status).toBe('partial');
+    expect(result.findings).toEqual(expect.arrayContaining([expect.objectContaining({ kind: 'copy', text: 'Hello from a slow page' })]));
+  } finally { for (const socket of sockets) socket.destroy(); await new Promise<void>(resolve => server.close(() => resolve())); await rm(root, { recursive: true, force: true }); }
+}, 30000);

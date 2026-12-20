@@ -1,6 +1,6 @@
 import { storeInlineImages } from './inline.js';
 import { chromium } from 'playwright';
-import { deriveStatus, ExecutionPlan, type FindingRecord, type Report } from '../../core/src/schemas.js';
+import { Budgets, deriveStatus, ExecutionPlan, type FindingRecord, type Report } from '../../core/src/schemas.js';
 import { redactUrl } from '../../core/src/policy.js';
 import { inspect } from '../../extractors/src/inspect.js';
 import { inspectDetails } from '../../extractors/src/details.js';
@@ -20,11 +20,13 @@ export interface CaptureOptions {
   colorScheme?: 'light' | 'dark';
   policy?: 'public' | 'owned-fixture';
   screenshot?: boolean;
+  /** Overrides individual budgets (tests, tuning). Values are still validated and bounded by the schema. */
+  budgets?: Partial<Record<keyof typeof Budgets.shape, number>>;
 }
 /** Public callers must invoke this only inside the network-none worker. */
 export async function capturePage(origin: string, directory: string, options: CaptureOptions = {}) {
   const signal = options.signal;
-  const plan = ExecutionPlan.parse({ url: origin, policy: options.policy ?? 'owned-fixture', budgets: {} });
+  const plan = ExecutionPlan.parse({ url: origin, policy: options.policy ?? 'owned-fixture', budgets: options.budgets ?? {} });
   const controller = new AbortController();
   const report: Report = { status: 'success', entries: [], requests: [], counts: { resources: 0, findings: 0 }, unsupported: ['arbitrary cross-file SVG dependency graphs', 'data/blob srcset', 'closed Shadow DOM', 'perceptual image clustering', 'palette role inference'] };
   const registry = new Registry(directory, options.transport ?? new FixtureTransport(origin, plan.budgets, controller.signal), report);
@@ -53,7 +55,10 @@ export async function capturePage(origin: string, directory: string, options: Ca
       })();
       pending.add(task); void task.finally(() => pending.delete(task)); return task;
     });
-    await page.goto(origin, { waitUntil: 'load', timeout: plan.budgets.timeMs });
+    await page.goto(origin, { waitUntil: 'domcontentloaded', timeout: plan.budgets.timeMs });
+    // Heavy pages can take longer than the budget to fire `load` (many images behind the broker's request queue). Wait a bounded
+    // share of the budget, then continue with what rendered and say so, instead of discarding the whole capture.
+    await page.waitForLoadState('load', { timeout: Math.floor(plan.budgets.timeMs * 0.5) }).catch(() => registry.warn('PAGE_LOAD_SLOW', 'The page had not finished loading when the wait limit was reached; the capture continued with what had rendered'));
     const protection = await page.evaluate(() => {
       const sample = (document.title + ' ' + (document.body?.innerText ?? '').slice(0, 2000)).toLowerCase();
       return /verify (?:that )?you are human|checking your browser|access denied|complete the captcha/.test(sample);
