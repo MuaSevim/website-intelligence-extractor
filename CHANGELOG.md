@@ -2,7 +2,7 @@
 
 Format follows Keep a Changelog; versions follow SemVer. Export schema versions are tracked separately in `docs/SCHEMA.md`.
 
-## [Unreleased] — 0.3.0-alpha.0
+## [0.3.0-alpha.0] — 2026-12-20 (npm tag `alpha`)
 ### Added
 - Docker network-none isolation worker with pinned-IP host broker for public URL capture (fails closed when unavailable).
 - M3 asset semantics: SVG symbol/use reconstruction, open Shadow DOM, mobile/dark capture, logo-candidate evidence, responsive families, copy region/hidden/consent annotations, content-deduplicated filenames.

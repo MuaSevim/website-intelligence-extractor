@@ -26,6 +26,15 @@ exports/acme/
 └── ../acme.zip         ← the same, verified
 ```
 
+## ✦ Try it from npm
+
+```powershell
+npx website-intelligence-extractor@alpha --help
+npx website-intelligence-extractor@alpha --fixture --fixture-name css-heavy --out demo   # needs: npx playwright install chromium
+```
+
+The npm package runs the bundled demo fixtures and the CLI. **Capturing real websites needs the Docker isolation image, which is built from a source checkout** (see below).
+
 ## ✦ 60-second start
 
 ```powershell
@@ -78,6 +87,6 @@ Use it only on sites you're allowed to inspect, and respect their terms. Collect
 
 ## ✦ Status
 
-Alpha. Tested on owned fixtures and a Docker isolation gate (Windows). Cross-platform CI is configured; real-world site compatibility is not yet claimed. Not yet on npm.
+Alpha. Tested on owned fixtures and a Docker isolation gate (Windows). Cross-platform CI is configured; real-world site compatibility is not yet claimed. Published on npm as `website-intelligence-extractor@alpha`.
 
 MIT © 2026 Muhammed Sevim · third-party notices in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)
