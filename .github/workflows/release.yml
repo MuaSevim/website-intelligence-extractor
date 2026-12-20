@@ -25,6 +25,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
+      - name: Allow Chromium's user-namespace sandbox (Ubuntu AppArmor restriction)
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: pnpm typecheck && pnpm lint && pnpm build && pnpm test && pnpm test:package
       - run: pnpm audit --prod
       - run: npm publish --provenance --access public --tag ${{ inputs.tag }}
