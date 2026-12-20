@@ -76,6 +76,7 @@ export function describeFailure(error: unknown): string {
   const text = error instanceof Error ? error.message : '';
   if (/non-public|resolves to/i.test(text)) return 'blocked: destination is not a public internet address';
   if (/Decoded response byte|Response wire-byte|Response byte budget/i.test(text)) return 'skipped: file is larger than the per-file size limit (1 MB)';
+  if (/Aggregate download budget/i.test(text)) return 'skipped: the total download limit for this capture (10 MB) was already used up';
   if (/budget exceeded|Request budget/i.test(text)) return 'skipped: total request or size limit reached';
   if (/method/i.test(text)) return 'blocked: only GET and HEAD requests are ever sent';
   if (/Target protection|rate-limit/i.test(text)) return 'stopped: the site answered 401/403/429, so capture backed off';

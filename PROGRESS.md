@@ -148,3 +148,10 @@
 - Videos, large images (>1 MB) and animation are not captured; the viewer does not render captured fonts (CSP `font-src 'none'`).
 - Inline `data:` handling covers `<img>`, CSS background and icon references, not `data:` srcset.
 - Real-site compatibility is based on two live pages; treat as alpha.
+
+## 0.4.1-alpha.0 — viewer redesign, thesis case study, real-site bug sweep (2026-12-20)
+- Redesigned the control center (sidebar instrument-panel look; light/dark/mobile checked with screenshots of real SpaceX data; 0 network requests, 0 console errors).
+- Live captures (user-approved, one page each, robots.txt read first): spacex.com (desktop, mobile, dark), rocketlabcorp.com (partial, 54 files / 392 findings), nasa.gov. blueorigin.com NOT captured: its robots.txt request was answered with a bot-verification checkpoint; treated as a protection signal.
+- Bugs found and fixed: `load` timeout discarding whole captures (nasa.gov), aggregate-budget accounting of rejected files starving fonts, mislabelled size-limit message. Tests: 51 passing (new: slow-load regression, aggregate message).
+- Docs: `docs/THESIS.md` (spacex.com), `scripts/capture-figures.mjs`. SpaceX figures are generated locally in `exports/thesis/figures` and deliberately not committed.
+- Known gaps (documented in the thesis): no logo candidate for inline-SVG wordmarks; no video/animation capture; one page per run by default; fixed 1 MB/10 MB budgets. Local gates all green (typecheck, lint, 51 tests, package check, Docker isolation).

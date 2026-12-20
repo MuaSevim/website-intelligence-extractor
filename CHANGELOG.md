@@ -2,6 +2,21 @@
 
 Format follows Keep a Changelog; versions follow SemVer. Export schema versions are tracked separately in `docs/SCHEMA.md`.
 
+## [0.4.1-alpha.0] — 2026-12-20
+### Changed
+- **Control-center redesign.** Sidebar layout, hairline rules, a single accent, monospace metadata, an instrument-style stat strip; light and dark; responsive. Same CSP and rendering rules (inert text, validated hrefs/paths/colors).
+- Default capture deadline is 30 s (was 15 s; hard maximum still 60 s).
+
+### Fixed
+- **Heavy pages no longer fail outright.** If `load` does not fire in time the capture continues with what rendered and records `PAGE_LOAD_SLOW` (status `partial`). Found on nasa.gov: 49 files fetched, 0 findings kept. Regression test added.
+- **Aggregate download budget.** Bytes of *rejected* oversized files (videos) are no longer charged against the 10 MB total, which had starved font downloads (SpaceX fonts stored: 2 → 9).
+- Skipped-request messages distinguish "file larger than 1 MB" from "total download limit used up" (small fonts were being reported as >1 MB).
+- Media detail panel heading wraps long file names.
+
+### Added
+- `docs/THESIS.md`: full case study of spacex.com (method, safety, findings, five real-world defects, limitations).
+- `scripts/capture-figures.mjs`: renders control-center screenshots from any export.
+
 ## [0.4.0-alpha.0] — 2026-12-20
 ### Added
 - **Control-center viewer** (`index.html`): Overview, Brand (palette swatches, typography, logo candidates), Content (outline, region/hidden/consent filters), Media gallery with detail panel, Navigation & contact, plain-language Coverage, raw Explorer. Light/dark, responsive, keyboard friendly, offline, strict CSP (still no network, inert text rendering, validated hrefs/colors/paths).

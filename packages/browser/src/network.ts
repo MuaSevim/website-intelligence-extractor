@@ -63,12 +63,13 @@ export class PublicTransport implements Transport {
           if (coding && !['identity', 'gzip', 'br', 'deflate'].includes(coding)) { fail('Unsupported response encoding'); return; }
           if ([401, 403, 429].includes(res.statusCode ?? 0)) { this.shutdown.abort(); fail(`Target protection/rate-limit response: ${res.statusCode}`); return; }
           let wireBytes = 0; let size = 0; const chunks: Buffer[] = [];
-          res.on('data', (chunk: Buffer) => { wireBytes += chunk.length; if (wireBytes > this.budgets.maxResponseBytes) fail('Response wire-byte budget exceeded'); });
+          res.on('data', (chunk: Buffer) => { wireBytes += chunk.length; if (wireBytes > this.budgets.maxResponseBytes) { this.bytes -= size; size = 0; fail('Response wire-byte budget exceeded'); } });
           res.on('error', reject); res.on('aborted', () => reject(new Error('Response aborted')));
           decoded.on('error', reject);
           decoded.on('data', (chunk: Buffer) => {
             size += chunk.length; this.bytes += chunk.length;
-            if (size > this.budgets.maxResponseBytes || this.bytes > this.budgets.maxTotalBytes) { fail('Decoded response byte budget exceeded'); return; }
+            if (size > this.budgets.maxResponseBytes) { this.bytes -= size; size = 0; fail('Decoded response byte budget exceeded'); return; } // rejected files are not charged to the aggregate budget
+            if (this.bytes > this.budgets.maxTotalBytes) { fail('Aggregate download budget exceeded'); return; }
             chunks.push(chunk);
           });
           decoded.on('end', () => {

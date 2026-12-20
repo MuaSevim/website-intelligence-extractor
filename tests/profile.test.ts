@@ -37,6 +37,7 @@ it('parses colors and ranks observed palette, type, navigation and contact point
 it('describes failures with a fixed vocabulary that never echoes raw error text', () => {
   expect(describeFailure(new Error('Destination resolves to a non-public address'))).toContain('not a public');
   expect(describeFailure(new Error('Decoded response byte budget exceeded'))).toContain('size limit');
+  expect(describeFailure(new Error('Aggregate download budget exceeded'))).toContain('total download limit');
   expect(describeFailure(new Error('Unsafe request method blocked'))).toContain('GET and HEAD');
   expect(describeFailure(new Error('Target protection/rate-limit response: 429'))).toContain('backed off');
   expect(describeFailure(new Error('secret-internal-path /etc/passwd'))).toBe('failed: network error');

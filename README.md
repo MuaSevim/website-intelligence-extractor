@@ -91,7 +91,8 @@ Use it only on sites you're allowed to inspect, and respect their terms. Collect
 | | |
 |---|---|
 | [Usage & business playbook](docs/USAGE.md) | How to use it, how to read the output |
-| [Case study: competitor research](docs/CASE_STUDY_COMPETITOR_RESEARCH.md) | A real run, step by step |
+| [Thesis: spacex.com case study](docs/THESIS.md) | Full write-up: method, safety, findings, defects found on real sites |
+| [Case study: competitor research](docs/CASE_STUDY_COMPETITOR_RESEARCH.md) | A shorter walkthrough |
 | [Reference](docs/REFERENCE.md) | Flags, exit codes, limits, packaging |
 | [Network isolation](docs/NETWORK_ISOLATION.md) | The security boundary |
 | [Export schema](docs/SCHEMA.md) | Versioned data format |
