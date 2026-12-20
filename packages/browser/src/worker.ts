@@ -23,7 +23,7 @@ const transport: Transport = {
   budgets: Budgets.parse({}),
   fetch: (url, method) => new Promise((resolve, reject) => {
     const id = sequence++;
-    if (id >= 100 || !['GET', 'HEAD'].includes(method)) { reject(new Error('Request budget/method policy')); return; }
+    if (id >= 100 || !['GET', 'HEAD'].includes(method)) { reject(new Error('Request budget exceeded or method not allowed')); return; }
     callbacks.set(id, { resolve, reject }); send({ type: 'request', id, url, method });
   })
 };

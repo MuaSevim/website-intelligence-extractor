@@ -19,7 +19,7 @@ export async function runFixture(out?: string, name: FixtureName = 'static', opt
         entries: [{ phase: 'capture', code: 'BROWSER_START_FAILED', severity: 'error', message: error instanceof Error ? error.message : 'Browser startup failed' }]
       } satisfies Report
     }));
-    const { zipPath } = await exportCapture(directory, fixture.origin, data);
+    const { zipPath } = await exportCapture(directory, fixture.origin, { ...data, ...(options.viewport ? { viewport: options.viewport } : {}), ...(options.colorScheme ? { colorScheme: options.colorScheme } : {}) });
     console.log(JSON.stringify({ status: data.report.status, directory, zipPath, ...data.report.counts }, null, 2));
     return data.report.status === 'success' ? 0 : data.report.status === 'partial' ? 4 : 1;
   } finally { process.removeListener('SIGINT', stop); process.removeListener('SIGTERM', stop); await fixture.close(); }

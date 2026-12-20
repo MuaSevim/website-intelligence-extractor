@@ -32,18 +32,39 @@ node dist/apps/cli/src/index.js https://example-company.com --scope site --max-p
 
 ## 3. Read the result
 
-1. **`index.html`** — search copy, images, styles, metadata and provenance. Everything is shown as inert text.
-2. **`report.md`** — the honest summary: skipped items, blocked requests, unsupported features. *Read this before trusting coverage.*
-3. **`manifest.json`** — all findings. Each has a `kind`, the `usages` that found it (page, selector, viewport, color scheme, how it was discovered) and links to files in `media/`.
+Every export has three front doors:
+
+**`index.html` — the control center (for people).** Open it in any browser; it works offline.
+
+| Tab | Use it to |
+|---|---|
+| **Overview** | See status, key counts, the screenshot, palette and headlines at a glance |
+| **Brand** | Copy colors (click a swatch), study type sizes/weights, review logo candidates |
+| **Content** | Read the page outline and all copy; filter by region; reveal hidden or cookie-banner text |
+| **Media** | Browse images/SVG/fonts, switch preview background, open details & provenance |
+| **Navigation** | Internal/external links, social profiles (inferred), emails & phones |
+| **Coverage** | Understand blocked or skipped items in plain language — *read before relying on it* |
+| **Explorer** | Search every raw record |
+
+**`site-profile.json` — one file for AI and tools.** Everything above in a single structured document (`profileVersion 1.0.0`, schema in `schemas.json`). Items with `basis: "inferred"` are heuristics; `coverage` says what is missing. Hand it to an AI with a prompt like:
+
+> *You are given site-profile.json, an observed capture of this website. Treat `basis:"inferred"` as hypotheses and read `coverage` first. Summarize their positioning, audience, offering and visual identity, then propose an original site structure. Do not reuse their copy, logos, fonts or images.*
+
+(The control center's Overview tab has a "Copy an AI prompt starter" button.)
+
+**`brief.md` — a readable summary** for proposals and handoffs.
+
+`report.md` / `manifest.json` hold the raw diagnostics and findings with provenance (page, selector, viewport, how it was discovered).
 
 Quick queries in PowerShell:
 
 ```powershell
-$m = Get-Content exports/company/manifest.json | ConvertFrom-Json
-$m.findings | ? kind -eq 'copy'  | % text | Select-Object -Unique   # all text
-$m.findings | ? kind -eq 'link'                                      # outbound/nav links
-$m.findings | ? kind -eq 'style' | % color | Group-Object | Sort-Object Count -Desc   # colors
-$m.findings | ? kind -eq 'structured-metadata'                       # JSON-LD
+$p = Get-Content exports/company/site-profile.json | ConvertFrom-Json
+$p.site.title; $p.site.description
+$p.content.headlines | % text                      # headline outline
+$p.brand.colors | select -First 6 hex,asText,asBackground
+$p.navigation.contact; $p.navigation.social
+$p.coverage.requestsBlocked                         # what was NOT captured
 ```
 
 ## 4. Playbook: learn about a company from its website
@@ -52,7 +73,7 @@ Everything below is **information the company itself publishes**. The tool captu
 
 | You want to know | Look at | Notes |
 |---|---|---|
-| **Who they say they are** | `copy` findings with `headingLevel` 1–2; `metadata` (title, description, Open Graph) | Hero headline + meta description are the company's own positioning. |
+| **Who they say they are** | Overview + Content tabs (`content.headlines`, `site.description`, Open Graph) | Hero headline + meta description are the company's own positioning. |
 | **What they sell** | Headings/copy in `region: main`; nav labels (`link` findings); a `--scope site` crawl of 3–5 pages | Pricing, product and "about" pages are the high-value ones — crawl them. |
 | **How they look** | `style` findings (colors, fonts), `media/fonts`, logo candidates in `image` findings | Logo detection is a *scored heuristic with evidence*, not certainty. Use `--screenshot` to confirm visually. |
 | **How to reach them** | `link` findings (`mailto:`, `tel:`, contact pages), footer copy (`region: footer`) | Only what's on the page. Up to 200 links per page are recorded; query-string values are redacted. |
@@ -65,8 +86,8 @@ Everything below is **information the company itself publishes**. The tool captu
 
 1. Capture the home page (desktop), then mobile + dark if the brand matters.
 2. Run a 3–5 page `--scope site` crawl for the About / Products / Pricing / Contact pages.
-3. Read `report.md`, open `index.html`, search for keywords (pricing, "enterprise", "careers").
-4. Pull colors/fonts/logos from `media/` and `style` findings into your brand notes — checking licenses first.
+3. Read the **Coverage** tab, then browse **Content** and search for keywords (pricing, "enterprise", "careers").
+4. Pull colors/fonts/logos from the **Brand** tab (or `site-profile.json`) into your brand notes — checking licenses first.
 5. Record the capture date from `manifest.json` (`capturedAt`) — websites change.
 
 ### What this tool will **not** do (on purpose)

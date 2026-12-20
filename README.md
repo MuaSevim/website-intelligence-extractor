@@ -15,14 +15,26 @@ A real Chromium browser visits the page inside a locked-down container, watches 
 
 ## ✦ What you get
 
+One folder, three ways to use it — pick whoever is reading:
+
+| For | Open | What it is |
+|---|---|---|
+| 👩‍🎨 **People** | `index.html` | A visual **control center**: overview, brand colors & type, content outline, media gallery, navigation & contact, plain-language coverage, raw explorer. Offline, light/dark, mobile-friendly. |
+| 🤖 **AI & tools** | `site-profile.json` | **Everything in one file**: identity, palette, typography, copy, links, media, coverage — observed facts kept apart from `basis:"inferred"` guesses. Schema included. |
+| 📄 **Clients & docs** | `brief.md` | A readable summary you can paste into a proposal. |
+
+<p align="center"><img src="docs/images/control-center-overview.png" alt="Control center overview" width="820"></p>
+<p align="center"><img src="docs/images/control-center-brand-dark.png" alt="Brand tab in dark mode" width="400"> <img src="docs/images/control-center-media.png" alt="Media gallery" width="400"></p>
+
 ```
 exports/acme/
-├── index.html          ← searchable offline viewer (open this first)
+├── index.html          ← control center (open this first)
+├── site-profile.json   ← one-file, AI-ready profile
+├── brief.md            ← human summary
 ├── report.md           ← what worked, what was skipped, and why
 ├── manifest.json       ← every finding with provenance (schema-validated)
-├── copy/               ← headings & text, hidden text and cookie-banner text kept separate
-├── media/              ← original images/fonts (SHA-256 deduped), sanitized SVGs
-├── LEGAL-NOTICE.md     ← attribution & rights reminder
+├── copy/  media/       ← extracted text; original images/fonts, sanitized SVGs
+├── LEGAL-NOTICE.md
 └── ../acme.zip         ← the same, verified
 ```
 

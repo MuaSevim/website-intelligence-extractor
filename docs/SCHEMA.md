@@ -26,3 +26,12 @@ Strict 1.0.0 consumers must explicitly upgrade to accept 1.1.0 and its new union
 - During 0.x alpha, minor bumps may contain breaking changes and no migration tooling exists; manifests of other versions are rejected, never silently reinterpreted.
 - From 1.0.0, a minor bump will not break lenient consumers that ignore unknown fields/variants, and breaking changes will be listed in `CHANGELOG.md` with the schema major bump.
 - Every export embeds its own JSON Schemas in `schemas.json`.
+
+## Site profile 1.0.0 (`site-profile.json`)
+
+A single self-describing file built from the manifest and report so AI agents and tools need not join several files. Validated with the `SiteProfile` schema embedded in `schemas.json`.
+
+- Top level: `profileVersion`, `about`, `site`, `identity`, `brand`, `content`, `navigation`, `media`, `pages`, `coverage`, `files`, `rights`.
+- **Observed vs inferred:** colors, type, copy, links and media are observations. Anything labelled `basis: "inferred"` (logo candidates, palette summary, social-network classification) is a heuristic with evidence — treat as a hypothesis.
+- **Coverage first:** `coverage.status`, `requestsBlocked`, `warnings` and `unsupported` describe what is missing. `success` means finished within declared limits, never whole-site coverage.
+- Asset files are referenced by relative `localPath` inside the export. Versioning follows the compatibility policy above; adding optional fields is a minor bump.

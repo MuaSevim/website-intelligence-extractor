@@ -24,7 +24,7 @@ export async function runPublic(input: string, out?: string, options: { viewport
         entries: [{ phase: 'capture', code: 'ISOLATED_CAPTURE_FAILED', severity: 'error', message: error instanceof Error ? error.message.slice(0, 4000) : 'Isolated capture failed' }]
       } satisfies Report
     }));
-    const { zipPath } = await exportCapture(directory, target.href, result);
+    const { zipPath } = await exportCapture(directory, target.href, { ...result, ...(options.viewport ? { viewport: options.viewport } : {}), ...(options.colorScheme ? { colorScheme: options.colorScheme } : {}) });
     console.log(JSON.stringify({ status: result.report.status, directory, zipPath, ...result.report.counts }, null, 2));
     return result.report.status === 'success' ? 0 : result.report.status === 'partial' ? 4 : 1;
   } finally { controller.abort(); process.removeListener('SIGINT', abort); process.removeListener('SIGTERM', abort); }

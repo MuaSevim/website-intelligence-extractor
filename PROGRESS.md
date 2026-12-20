@@ -124,3 +124,27 @@
 - No third-party site has been captured; compatibility with real sites is unclaimed. Isolation needs Docker Linux containers.
 - Nested sitemap indexes, data/blob srcset, closed shadow roots, streaming ZIP assembly deferred.
 - npm package name availability unverified; nothing published. Publication requires explicit maintainer approval, an npm account with 2FA, a configured trusted publisher and the `npm-publish` environment.
+
+## Control center, site profile and real-site bug sweep — verified (2026-12-20)
+
+### Delivered
+- **Control-center viewer** (`index.html`): Overview, Brand, Content, Media, Navigation, Coverage, Explorer; light/dark, responsive, offline, hash-based CSP, `textContent`-only rendering, validated `href`/`src`/color values (a hostile `javascript:` link, `</script>` injection and CSS-injection color are tested inert).
+- **`site-profile.json`** (SiteProfile 1.0.0, in `schemas.json`) and **`brief.md`**.
+- Inline `data:` images stored (compact manifest descriptor); empty `data:,` dropped.
+- Failure diagnostics name the request and the reason (fixed host-side vocabulary).
+- Status: disclosed SVG sanitization no longer forces `partial` (`deriveStatus`).
+- Version 0.4.0-alpha.0; docs/USAGE, README (with screenshots from an owned fixture), SCHEMA, CHANGELOG updated.
+
+### Bugs found by real-site runs and fixed
+1. **Concurrency rejection (SpaceX run):** the public broker rejected requests beyond 4 in flight instead of queuing, so scripts/CSS/fonts were dropped and no copy rendered. Now queued; regression test added. Shipped as 0.3.1-alpha.0.
+2. **Opaque diagnostics:** blocked requests said only "blocked under network policy".
+3. **False `partial`** from a `data:,` favicon and from benign SVG sanitization; huge inline base64 URLs would have bloated manifests.
+
+### Checks (Windows, Node 24)
+- `pnpm typecheck`, `pnpm lint`, `pnpm build`: passed. `pnpm test`: 9 files, 50 tests passed. `pnpm test:package`: passed. `pnpm isolation:build` + `pnpm test:isolation`: passed.
+- Live: SpaceX home page (before/after fix), `http://example.com` (JS-rendered; now `success`). Viewer screenshots reviewed in light, dark and 390px widths; all images load under the CSP with no network requests or console errors.
+
+### Known gaps
+- Videos, large images (>1 MB) and animation are not captured; the viewer does not render captured fonts (CSP `font-src 'none'`).
+- Inline `data:` handling covers `<img>`, CSS background and icon references, not `data:` srcset.
+- Real-site compatibility is based on two live pages; treat as alpha.

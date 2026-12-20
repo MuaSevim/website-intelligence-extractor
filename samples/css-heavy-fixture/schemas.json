@@ -2126,5 +2126,774 @@
       "counts"
     ],
     "additionalProperties": false
+  },
+  "SiteProfile": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "profileVersion": {
+        "type": "string",
+        "const": "1.0.0"
+      },
+      "about": {
+        "type": "string"
+      },
+      "site": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          },
+          "capturedAt": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "success",
+              "partial",
+              "failed"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "pagesCaptured": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "viewport": {
+            "type": "string",
+            "enum": [
+              "desktop",
+              "mobile"
+            ]
+          },
+          "colorScheme": {
+            "type": "string",
+            "enum": [
+              "light",
+              "dark"
+            ]
+          }
+        },
+        "required": [
+          "url",
+          "host",
+          "capturedAt",
+          "status",
+          "title",
+          "description",
+          "pagesCaptured"
+        ],
+        "additionalProperties": false
+      },
+      "identity": {
+        "type": "object",
+        "properties": {
+          "openGraph": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "structuredData": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "logo": {
+                  "type": "string"
+                },
+                "telephone": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "address": {
+                  "type": "string"
+                },
+                "sameAs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "sameAs"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "openGraph",
+          "structuredData"
+        ],
+        "additionalProperties": false
+      },
+      "brand": {
+        "type": "object",
+        "properties": {
+          "logoCandidates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "basis": {
+                  "type": "string",
+                  "const": "inferred"
+                },
+                "confidence": {
+                  "type": "number"
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "url": {
+                  "type": "string"
+                },
+                "alt": {
+                  "type": "string"
+                },
+                "localPath": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "basis",
+                "confidence",
+                "evidence",
+                "url",
+                "alt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "icons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string"
+                },
+                "localPath": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "colors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "css": {
+                  "type": "string"
+                },
+                "hex": {
+                  "type": "string"
+                },
+                "alpha": {
+                  "type": "number"
+                },
+                "asText": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "asBackground": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "total": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "css",
+                "alpha",
+                "asText",
+                "asBackground",
+                "total"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "paletteSummary": {
+            "type": "object",
+            "properties": {
+              "basis": {
+                "type": "string",
+                "const": "inferred"
+              },
+              "background": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "basis",
+              "note"
+            ],
+            "additionalProperties": false
+          },
+          "typography": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "family": {
+                  "type": "string"
+                },
+                "uses": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "styles": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "fontSize": {
+                        "type": "string"
+                      },
+                      "fontWeight": {
+                        "type": "string"
+                      },
+                      "lineHeight": {
+                        "type": "string"
+                      },
+                      "count": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "fontSize",
+                      "fontWeight",
+                      "lineHeight",
+                      "count"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "files": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "weight": {
+                        "type": "string"
+                      },
+                      "style": {
+                        "type": "string"
+                      },
+                      "url": {
+                        "type": "string"
+                      },
+                      "localPath": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "weight",
+                      "style",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "family",
+                "uses",
+                "styles",
+                "files"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "logoCandidates",
+          "icons",
+          "colors",
+          "paletteSummary",
+          "typography"
+        ],
+        "additionalProperties": false
+      },
+      "content": {
+        "type": "object",
+        "properties": {
+          "headlines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "level": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "text": {
+                  "type": "string"
+                },
+                "page": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "level",
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "region": {
+                  "type": "string"
+                },
+                "blocks": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "region",
+                "blocks"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "blocks": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "words": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "hidden": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "consentCandidates": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "blocks",
+              "words",
+              "hidden",
+              "consentCandidates"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "headlines",
+          "sections",
+          "counts"
+        ],
+        "additionalProperties": false
+      },
+      "navigation": {
+        "type": "object",
+        "properties": {
+          "internal": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "external": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "social": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "network": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "basis": {
+                  "type": "string",
+                  "const": "inferred"
+                }
+              },
+              "required": [
+                "network",
+                "text",
+                "url",
+                "basis"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "contact": {
+            "type": "object",
+            "properties": {
+              "emails": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "phones": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "emails",
+              "phones"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "internal",
+          "external",
+          "social",
+          "contact"
+        ],
+        "additionalProperties": false
+      },
+      "media": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "image",
+                "svg",
+                "font",
+                "screenshot"
+              ]
+            },
+            "localPath": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "mimeType": {
+              "type": "string"
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "sha256": {
+              "type": "string"
+            },
+            "representation": {
+              "type": "string",
+              "enum": [
+                "original",
+                "sanitized",
+                "rendered"
+              ]
+            },
+            "alt": {
+              "type": "string"
+            },
+            "width": {
+              "type": "number"
+            },
+            "height": {
+              "type": "number"
+            },
+            "role": {
+              "type": "string"
+            },
+            "usedBy": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "localPath",
+            "url",
+            "mimeType",
+            "bytes",
+            "sha256",
+            "representation",
+            "usedBy"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "pages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "success",
+                "partial",
+                "failed"
+              ]
+            },
+            "resources": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "findings": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "url",
+            "status",
+            "resources",
+            "findings"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "coverage": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "success",
+              "partial",
+              "failed"
+            ]
+          },
+          "resources": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "findings": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "requestsObserved": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "requestsBlocked": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "method",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "unsupported": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "caveat": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "resources",
+          "findings",
+          "requestsObserved",
+          "requestsBlocked",
+          "warnings",
+          "unsupported",
+          "caveat"
+        ],
+        "additionalProperties": false
+      },
+      "files": {
+        "type": "object",
+        "properties": {
+          "viewer": {
+            "type": "string"
+          },
+          "manifest": {
+            "type": "string"
+          },
+          "report": {
+            "type": "string"
+          },
+          "brief": {
+            "type": "string"
+          },
+          "plainText": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "viewer",
+          "manifest",
+          "report",
+          "brief",
+          "plainText"
+        ],
+        "additionalProperties": false
+      },
+      "rights": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "profileVersion",
+      "about",
+      "site",
+      "identity",
+      "brand",
+      "content",
+      "navigation",
+      "media",
+      "pages",
+      "coverage",
+      "files",
+      "rights"
+    ],
+    "additionalProperties": false
   }
 }

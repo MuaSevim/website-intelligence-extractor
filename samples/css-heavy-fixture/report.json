@@ -3,63 +3,63 @@
   "entries": [],
   "requests": [
     {
-      "url": "http://127.0.0.1:51180/",
+      "url": "http://127.0.0.1:60778/",
       "method": "GET",
       "status": 200,
       "bytes": 777,
       "outcome": "received"
     },
     {
-      "url": "http://127.0.0.1:51180/heavy.css",
+      "url": "http://127.0.0.1:60778/heavy.css",
       "method": "GET",
       "status": 200,
       "bytes": 318,
       "outcome": "received"
     },
     {
-      "url": "http://127.0.0.1:51180/small.png",
+      "url": "http://127.0.0.1:60778/small.png",
       "method": "GET",
       "status": 200,
       "bytes": 70,
       "outcome": "received"
     },
     {
-      "url": "http://127.0.0.1:51180/pixel.png",
+      "url": "http://127.0.0.1:60778/pixel.png",
       "method": "GET",
       "status": 200,
       "bytes": 70,
       "outcome": "received"
     },
     {
-      "url": "http://127.0.0.1:51180/pseudo.png",
+      "url": "http://127.0.0.1:60778/pseudo.png",
       "method": "GET",
       "status": 200,
       "bytes": 70,
       "outcome": "received"
     },
     {
-      "url": "http://127.0.0.1:51180/fixture.otf",
+      "url": "http://127.0.0.1:60778/fixture.otf",
       "method": "GET",
       "status": 200,
       "bytes": 1476,
       "outcome": "received"
     },
     {
-      "url": "http://127.0.0.1:51180/lazy.png",
+      "url": "http://127.0.0.1:60778/lazy.png",
       "method": "GET",
       "status": 200,
       "bytes": 70,
       "outcome": "received"
     },
     {
-      "url": "http://127.0.0.1:51180/icon.svg",
+      "url": "http://127.0.0.1:60778/icon.svg",
       "method": "GET",
       "status": 200,
       "bytes": 111,
       "outcome": "received"
     },
     {
-      "url": "http://127.0.0.1:51180/wide.png",
+      "url": "http://127.0.0.1:60778/wide.png",
       "method": "GET",
       "status": 200,
       "bytes": 70,
@@ -74,7 +74,7 @@
     "palette role inference"
   ],
   "counts": {
-    "resources": 8,
+    "resources": 9,
     "findings": 26
   }
 }

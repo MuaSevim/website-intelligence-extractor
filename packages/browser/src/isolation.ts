@@ -46,7 +46,7 @@ export async function runIsolated(url: string, directory: string, transport: Tra
       if (!ready || result) throw new Error('Invalid worker state');
       if (message.type === 'request') {
         if (ids.has(message.id) || ids.size >= 100) throw new Error('Worker request budget/duplicate ID'); ids.add(message.id);
-        void transport.fetch(message.url, message.method).then(response => send({ type: 'response', id: message.id, status: response.status, headers: response.headers, bytes: response.body.toString('base64') }), () => send({ type: 'error', id: message.id, message: 'Request blocked or failed under network policy' }));
+        void transport.fetch(message.url, message.method).then(response => send({ type: 'response', id: message.id, status: response.status, headers: response.headers, bytes: response.body.toString('base64') }), error => send({ type: 'error', id: message.id, message: describeFailure(error) }));
       } else if (message.type === 'asset') {
         if (!/^media\/(images|fonts)\/[a-z0-9_-]+\.[a-z0-9]+$/.test(message.path) || written.has(message.path)) throw new Error('Invalid/duplicate worker asset path');
         const bytes = Buffer.from(message.bytes, 'base64'); assetsBytes += bytes.length;
@@ -69,4 +69,18 @@ export async function runIsolated(url: string, directory: string, transport: Tra
       void Promise.all(writes).then(() => resolve(completed), fail);
     });
   });
+}
+
+/** Host-controlled, fixed vocabulary: the untrusted worker never receives raw error text, but people get an actionable reason. */
+export function describeFailure(error: unknown): string {
+  const text = error instanceof Error ? error.message : '';
+  if (/non-public|resolves to/i.test(text)) return 'blocked: destination is not a public internet address';
+  if (/Decoded response byte|Response wire-byte|Response byte budget/i.test(text)) return 'skipped: file is larger than the per-file size limit (1 MB)';
+  if (/budget exceeded|Request budget/i.test(text)) return 'skipped: total request or size limit reached';
+  if (/method/i.test(text)) return 'blocked: only GET and HEAD requests are ever sent';
+  if (/Target protection|rate-limit/i.test(text)) return 'stopped: the site answered 401/403/429, so capture backed off';
+  if (/deadline|abort|timeout|timed out/i.test(text)) return 'failed: timed out or capture was stopped';
+  if (/encoding/i.test(text)) return 'skipped: unsupported response encoding';
+  if (/port|credential|protocol|URL/i.test(text)) return 'blocked: URL form is not permitted (port, credentials or scheme)';
+  return 'failed: network error';
 }

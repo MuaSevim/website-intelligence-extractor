@@ -2,6 +2,17 @@
 
 Format follows Keep a Changelog; versions follow SemVer. Export schema versions are tracked separately in `docs/SCHEMA.md`.
 
+## [0.4.0-alpha.0] — 2026-12-20
+### Added
+- **Control-center viewer** (`index.html`): Overview, Brand (palette swatches, typography, logo candidates), Content (outline, region/hidden/consent filters), Media gallery with detail panel, Navigation & contact, plain-language Coverage, raw Explorer. Light/dark, responsive, keyboard friendly, offline, strict CSP (still no network, inert text rendering, validated hrefs/colors/paths).
+- **`site-profile.json`**: one self-describing file for AI and tools (identity, brand, content, navigation, media, coverage); observed facts separated from `basis: "inferred"` guesses. New `SiteProfile` JSON Schema in `schemas.json`.
+- **`brief.md`**: readable summary for documents and clients.
+- Inline `data:` images are decoded and stored like any asset (manifest keeps a compact descriptor instead of the base64 payload); empty `data:,` icons are dropped.
+
+### Fixed
+- Blocked/skipped request diagnostics now say *which* request and *why* (fixed vocabulary; the worker never receives raw error text).
+- Capture status: disclosed SVG sanitization no longer turns an otherwise complete capture into `partial`.
+
 ## [0.3.1-alpha.0] — 2026-12-20
 ### Fixed
 - Public broker rejected every request beyond four concurrent ones ("concurrency budget exceeded"), so real pages lost scripts, styles and fonts and often rendered no copy. Requests now queue behind the same four-connection ceiling. Found by the first real-site capture; regression test added.

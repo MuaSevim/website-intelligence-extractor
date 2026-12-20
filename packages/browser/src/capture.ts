@@ -1,5 +1,6 @@
+import { storeInlineImages } from './inline.js';
 import { chromium } from 'playwright';
-import { ExecutionPlan, type FindingRecord, type Report } from '../../core/src/schemas.js';
+import { deriveStatus, ExecutionPlan, type FindingRecord, type Report } from '../../core/src/schemas.js';
 import { redactUrl } from '../../core/src/policy.js';
 import { inspect } from '../../extractors/src/inspect.js';
 import { inspectDetails } from '../../extractors/src/details.js';
@@ -46,7 +47,7 @@ export async function capturePage(origin: string, directory: string, options: Ca
           await route.fulfill({ status: response.status, headers: response.headers, body: response.body });
         } catch (error) {
           if (report.requests.length < plan.budgets.maxRequests) report.requests.push({ url: redactUrl(route.request().url()), method: route.request().method(), bytes: 0, outcome: 'blocked' });
-          registry.warn('REQUEST_BLOCKED', error instanceof Error ? error.message : 'Request failed');
+          registry.warn('REQUEST_BLOCKED', `${route.request().method()} ${redactUrl(route.request().url())} — ${error instanceof Error ? error.message : 'request failed'}`);
           await route.abort().catch(() => {});
         }
       })();
@@ -88,10 +89,10 @@ export async function capturePage(origin: string, directory: string, options: Ca
         }
       } catch { registry.warn('CSS_PARSE_FAILED', `Stylesheet could not be fully parsed: ${redactUrl(url)}`); }
     }
-    for (const url of [...new Set(downloads)].slice(0, plan.budgets.maxRequests)) {
+    for (const url of [...new Set(downloads)].filter(u => !u.toLowerCase().startsWith('data:')).slice(0, plan.budgets.maxRequests)) {
       signal?.throwIfAborted(); controller.signal.throwIfAborted();
       try { const response = await registry.fetch(url); if (response.status >= 300 && response.status < 400) registry.warn('ASSET_REDIRECT', `Supplemental redirect skipped: ${redactUrl(url)}`); }
-      catch (error) { registry.warn('ASSET_SKIPPED', error instanceof Error ? error.message : 'Asset request failed'); }
+      catch (error) { registry.warn('ASSET_SKIPPED', `${redactUrl(url)} — ${error instanceof Error ? error.message : 'asset request failed'}`); }
     }
     for (const svg of details.svgs) {
       try {
@@ -105,7 +106,8 @@ export async function capturePage(origin: string, directory: string, options: Ca
       }
       catch { registry.warn('SVG_SKIPPED', 'Inline SVG rejected by passive-subset sanitizer'); }
     }
-    for (const finding of findings) if (finding.kind === 'image' || finding.kind === 'font') {
+    findings = await storeInlineImages(findings, registry, plan.budgets.maxResponseBytes);
+    for (const finding of findings) if ((finding.kind === 'image' || finding.kind === 'font') && !finding.url.startsWith('data:')) {
       const resource = registry.resources.find(r => r.url === finding.url);
       if (resource) finding.resourceId = resource.id; else registry.warn('ASSET_NOT_STORED', `Asset unavailable or unsupported: ${finding.url}`);
     }
@@ -124,7 +126,7 @@ export async function capturePage(origin: string, directory: string, options: Ca
   } finally {
     clearTimeout(timer); signal?.removeEventListener('abort', stop); await browser.close(); await Promise.allSettled([...pending]);
   }
-  report.status = report.entries.some(e => e.severity === 'error') ? 'failed' : report.entries.length ? 'partial' : 'success';
+  report.status = deriveStatus(report.entries);
   report.counts = { resources: registry.resources.length, findings: findings.length };
   return { resources: registry.resources, findings, report };
 }

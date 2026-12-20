@@ -28,10 +28,54 @@ export const NetworkObservation = z.strictObject({ url: z.string(), method: z.st
 export const Diagnostics = z.strictObject({ status: z.enum(['success', 'partial', 'failed']), entries: z.array(Diagnostic), requests: z.array(NetworkObservation), unsupported: z.array(z.string()), counts: z.strictObject({ resources: z.number().int().nonnegative(), findings: z.number().int().nonnegative() }) });
 export const PageSummary = z.strictObject({ url: z.string(), status: z.enum(['success', 'partial', 'failed']), resources: z.number().int().nonnegative(), findings: z.number().int().nonnegative() });
 export const ExportManifest = z.strictObject({ schemaVersion: z.literal('1.2.0'), sourceUrl: z.string(), capturedAt: z.iso.datetime(), resources: z.array(Resource), findings: z.array(Finding), pages: z.array(PageSummary).max(5).optional(), files: z.array(SafePath) });
-export const contracts = { ExecutionPlan, Resource, Finding, ExportManifest, Diagnostics };
+const Count = z.number().int().nonnegative();
+export const SiteProfile = z.strictObject({
+  profileVersion: z.literal('1.0.0'),
+  about: z.string(),
+  site: z.strictObject({ url: z.string(), host: z.string(), capturedAt: z.string(), status: z.enum(['success', 'partial', 'failed']), title: z.string(), description: z.string(), pagesCaptured: Count, viewport: z.enum(['desktop', 'mobile']).optional(), colorScheme: z.enum(['light', 'dark']).optional() }),
+  identity: z.strictObject({
+    openGraph: z.record(z.string(), z.string()),
+    structuredData: z.array(z.strictObject({ type: z.string().optional(), name: z.string().optional(), url: z.string().optional(), logo: z.string().optional(), telephone: z.string().optional(), email: z.string().optional(), address: z.string().optional(), sameAs: z.array(z.string()) }))
+  }),
+  brand: z.strictObject({
+    logoCandidates: z.array(z.strictObject({ basis: z.literal('inferred'), confidence: z.number(), evidence: z.array(z.string()), url: z.string(), alt: z.string(), localPath: z.string().optional() })),
+    icons: z.array(z.strictObject({ url: z.string(), localPath: z.string().optional() })),
+    colors: z.array(z.strictObject({ css: z.string(), hex: z.string().optional(), alpha: z.number(), asText: Count, asBackground: Count, total: Count })),
+    paletteSummary: z.strictObject({ basis: z.literal('inferred'), background: z.string().optional(), text: z.string().optional(), note: z.string() }),
+    typography: z.array(z.strictObject({ family: z.string(), uses: Count, styles: z.array(z.strictObject({ fontSize: z.string(), fontWeight: z.string(), lineHeight: z.string(), count: Count })), files: z.array(z.strictObject({ weight: z.string(), style: z.string(), url: z.string(), localPath: z.string().optional() })) }))
+  }),
+  content: z.strictObject({
+    headlines: z.array(z.strictObject({ level: z.number().int(), text: z.string(), page: z.string().optional() })),
+    sections: z.array(z.strictObject({ region: z.string(), blocks: z.array(z.string()) })),
+    counts: z.strictObject({ blocks: Count, words: Count, hidden: Count, consentCandidates: Count })
+  }),
+  navigation: z.strictObject({
+    internal: z.array(z.strictObject({ text: z.string(), url: z.string() })),
+    external: z.array(z.strictObject({ text: z.string(), url: z.string() })),
+    social: z.array(z.strictObject({ network: z.string(), text: z.string(), url: z.string(), basis: z.literal('inferred') })),
+    contact: z.strictObject({ emails: z.array(z.string()), phones: z.array(z.string()) })
+  }),
+  media: z.array(z.strictObject({ id: z.string(), kind: z.enum(['image', 'svg', 'font', 'screenshot']), localPath: z.string(), url: z.string(), mimeType: z.string(), bytes: Count, sha256: z.string(), representation: z.enum(['original', 'sanitized', 'rendered']), alt: z.string().optional(), width: z.number().optional(), height: z.number().optional(), role: z.string().optional(), usedBy: Count })),
+  pages: z.array(PageSummary),
+  coverage: z.strictObject({
+    status: z.enum(['success', 'partial', 'failed']), resources: Count, findings: Count,
+    requestsObserved: Count, requestsBlocked: z.array(z.strictObject({ method: z.string(), url: z.string() })),
+    warnings: z.array(z.strictObject({ code: z.string(), message: z.string() })), unsupported: z.array(z.string()),
+    caveat: z.string()
+  }),
+  files: z.strictObject({ viewer: z.string(), manifest: z.string(), report: z.string(), brief: z.string(), plainText: z.string() }),
+  rights: z.string()
+});
+export const contracts = { ExecutionPlan, Resource, Finding, ExportManifest, Diagnostics, SiteProfile };
 export function jsonSchemas() { return Object.fromEntries(Object.entries(contracts).map(([name, schema]) => [name, z.toJSONSchema(schema)])); }
+/** Diagnostics that disclose a safe transformation rather than missing content; they do not downgrade a capture to partial. */
+export const INFORMATIONAL_CODES: ReadonlySet<string> = new Set(['SVG_SANITIZED']);
+export function deriveStatus(entries: Array<{ severity: 'warning' | 'error'; code: string }>): 'success' | 'partial' | 'failed' {
+  return entries.some(e => e.severity === 'error') ? 'failed' : entries.some(e => !INFORMATIONAL_CODES.has(e.code)) ? 'partial' : 'success';
+}
 export type Plan = z.infer<typeof ExecutionPlan>;
 export type ResourceRecord = z.infer<typeof Resource>;
 export type FindingRecord = z.infer<typeof Finding>;
 export type Report = z.infer<typeof Diagnostics>;
 export type PageRecord = z.infer<typeof PageSummary>;
+export type SiteProfileRecord = z.infer<typeof SiteProfile>;

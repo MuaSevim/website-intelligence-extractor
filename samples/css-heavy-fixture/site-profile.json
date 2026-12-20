@@ -1,0 +1,291 @@
+{
+  "profileVersion": "1.0.0",
+  "about": "One-file summary of a website as observed by a real browser. Every item is either OBSERVED (read directly from the page/network) or explicitly marked basis:\"inferred\" (a heuristic guess with evidence). Nothing here is a claim of complete coverage: read coverage first. Asset files are referenced by relative localPath inside this export.",
+  "site": {
+    "url": "http://127.0.0.1:60778/",
+    "host": "127.0.0.1",
+    "capturedAt": "2026-12-20T14:14:33.975Z",
+    "status": "success",
+    "title": "CSS fixture",
+    "description": "",
+    "pagesCaptured": 1,
+    "viewport": "desktop",
+    "colorScheme": "light"
+  },
+  "identity": {
+    "openGraph": {
+      "og:title": "CSS fixture",
+      "og:image": "/wide.png"
+    },
+    "structuredData": [
+      {
+        "type": "Organization",
+        "name": "Owned fixture",
+        "sameAs": []
+      }
+    ]
+  },
+  "brand": {
+    "logoCandidates": [],
+    "icons": [
+      {
+        "url": "http://127.0.0.1:60778/icon.svg",
+        "localPath": "media/images/icon-218031bc5888c9fee2ddcbc436487ab68b281b6485555a8a77d994f0e6c924b4.svg"
+      }
+    ],
+    "colors": [
+      {
+        "css": "rgb(18, 52, 86)",
+        "hex": "#123456",
+        "alpha": 1,
+        "asText": 4,
+        "asBackground": 0,
+        "total": 4
+      },
+      {
+        "css": "rgb(0, 0, 238)",
+        "hex": "#0000ee",
+        "alpha": 1,
+        "asText": 1,
+        "asBackground": 0,
+        "total": 1
+      },
+      {
+        "css": "rgb(255, 255, 255)",
+        "hex": "#ffffff",
+        "alpha": 1,
+        "asText": 0,
+        "asBackground": 1,
+        "total": 1
+      }
+    ],
+    "paletteSummary": {
+      "basis": "inferred",
+      "background": "#ffffff",
+      "text": "#123456",
+      "note": "Most frequently sampled opaque background and text colors. Not a confirmed brand palette."
+    },
+    "typography": [
+      {
+        "family": "Times New Roman",
+        "uses": 4,
+        "styles": [
+          {
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "normal",
+            "count": 3
+          },
+          {
+            "fontSize": "32px",
+            "fontWeight": "700",
+            "lineHeight": "normal",
+            "count": 1
+          }
+        ],
+        "files": []
+      },
+      {
+        "family": "OwnedFixture",
+        "uses": 1,
+        "styles": [
+          {
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "normal",
+            "count": 1
+          }
+        ],
+        "files": [
+          {
+            "weight": "400",
+            "style": "normal",
+            "url": "http://127.0.0.1:60778/fixture.otf",
+            "localPath": "media/fonts/fixture-229b3b106b342032a7a84c1f117f2fac15f1ff542022ed93c01e7ed0116bd7ba.otf"
+          }
+        ]
+      }
+    ]
+  },
+  "content": {
+    "headlines": [
+      {
+        "level": 1,
+        "text": "CSS fixture",
+        "page": "http://127.0.0.1:60778/"
+      }
+    ],
+    "sections": [
+      {
+        "region": "main",
+        "blocks": [
+          "CSS fixture",
+          "Styled local content.",
+          "Local link"
+        ]
+      }
+    ],
+    "counts": {
+      "blocks": 3,
+      "words": 7,
+      "hidden": 0,
+      "consentCandidates": 0
+    }
+  },
+  "navigation": {
+    "internal": [
+      {
+        "text": "Local link",
+        "url": "http://127.0.0.1:60778/"
+      }
+    ],
+    "external": [],
+    "social": [],
+    "contact": {
+      "emails": [],
+      "phones": []
+    }
+  },
+  "media": [
+    {
+      "id": "resource_0",
+      "kind": "image",
+      "localPath": "media/images/small-aece6e0d4c32c182ff6352dddb41f56aa95fcc9c33e4cdd156705d471a88629b.png",
+      "url": "http://127.0.0.1:60778/small.png",
+      "mimeType": "image/png",
+      "bytes": 70,
+      "sha256": "aece6e0d4c32c182ff6352dddb41f56aa95fcc9c33e4cdd156705d471a88629b",
+      "representation": "original",
+      "alt": "Responsive",
+      "width": 1,
+      "height": 1,
+      "role": "image",
+      "usedBy": 3
+    },
+    {
+      "id": "resource_1",
+      "kind": "image",
+      "localPath": "media/images/small-aece6e0d4c32c182ff6352dddb41f56aa95fcc9c33e4cdd156705d471a88629b.png",
+      "url": "http://127.0.0.1:60778/pixel.png",
+      "mimeType": "image/png",
+      "bytes": 70,
+      "sha256": "aece6e0d4c32c182ff6352dddb41f56aa95fcc9c33e4cdd156705d471a88629b",
+      "representation": "original",
+      "alt": "",
+      "role": "background",
+      "usedBy": 3
+    },
+    {
+      "id": "resource_2",
+      "kind": "image",
+      "localPath": "media/images/small-aece6e0d4c32c182ff6352dddb41f56aa95fcc9c33e4cdd156705d471a88629b.png",
+      "url": "http://127.0.0.1:60778/pseudo.png",
+      "mimeType": "image/png",
+      "bytes": 70,
+      "sha256": "aece6e0d4c32c182ff6352dddb41f56aa95fcc9c33e4cdd156705d471a88629b",
+      "representation": "original",
+      "alt": "",
+      "role": "pseudo",
+      "usedBy": 2
+    },
+    {
+      "id": "resource_3",
+      "kind": "image",
+      "localPath": "media/images/small-aece6e0d4c32c182ff6352dddb41f56aa95fcc9c33e4cdd156705d471a88629b.png",
+      "url": "http://127.0.0.1:60778/lazy.png",
+      "mimeType": "image/png",
+      "bytes": 70,
+      "sha256": "aece6e0d4c32c182ff6352dddb41f56aa95fcc9c33e4cdd156705d471a88629b",
+      "representation": "original",
+      "alt": "Lazy asset",
+      "width": 1,
+      "height": 1,
+      "role": "image",
+      "usedBy": 2
+    },
+    {
+      "id": "resource_4",
+      "kind": "font",
+      "localPath": "media/fonts/fixture-229b3b106b342032a7a84c1f117f2fac15f1ff542022ed93c01e7ed0116bd7ba.otf",
+      "url": "http://127.0.0.1:60778/fixture.otf",
+      "mimeType": "font/otf",
+      "bytes": 1476,
+      "sha256": "229b3b106b342032a7a84c1f117f2fac15f1ff542022ed93c01e7ed0116bd7ba",
+      "representation": "original",
+      "usedBy": 1
+    },
+    {
+      "id": "resource_5",
+      "kind": "svg",
+      "localPath": "media/images/icon-218031bc5888c9fee2ddcbc436487ab68b281b6485555a8a77d994f0e6c924b4.svg",
+      "url": "http://127.0.0.1:60778/icon.svg",
+      "mimeType": "image/svg+xml",
+      "bytes": 111,
+      "sha256": "218031bc5888c9fee2ddcbc436487ab68b281b6485555a8a77d994f0e6c924b4",
+      "representation": "sanitized",
+      "alt": "",
+      "role": "icon",
+      "usedBy": 1
+    },
+    {
+      "id": "resource_6",
+      "kind": "image",
+      "localPath": "media/images/small-aece6e0d4c32c182ff6352dddb41f56aa95fcc9c33e4cdd156705d471a88629b.png",
+      "url": "http://127.0.0.1:60778/wide.png",
+      "mimeType": "image/png",
+      "bytes": 70,
+      "sha256": "aece6e0d4c32c182ff6352dddb41f56aa95fcc9c33e4cdd156705d471a88629b",
+      "representation": "original",
+      "alt": "",
+      "role": "open-graph",
+      "usedBy": 2
+    },
+    {
+      "id": "resource_7",
+      "kind": "svg",
+      "localPath": "media/images/inline-svg-77ce817399ec7b16a6e2537cf4d18386a04d700604747bb407e48e369b1e926b.svg",
+      "url": "http://127.0.0.1:60778/",
+      "mimeType": "image/svg+xml",
+      "bytes": 111,
+      "sha256": "77ce817399ec7b16a6e2537cf4d18386a04d700604747bb407e48e369b1e926b",
+      "representation": "sanitized",
+      "usedBy": 1
+    },
+    {
+      "id": "resource_8",
+      "kind": "screenshot",
+      "localPath": "media/images/asset-9998b0c786d317c5dd1162440d88635a96c3f504c645b9c66b1edf393e84abac.png",
+      "url": "http://127.0.0.1:60778/",
+      "mimeType": "image/png",
+      "bytes": 9824,
+      "sha256": "9998b0c786d317c5dd1162440d88635a96c3f504c645b9c66b1edf393e84abac",
+      "representation": "rendered",
+      "usedBy": 0
+    }
+  ],
+  "pages": [],
+  "coverage": {
+    "status": "success",
+    "resources": 9,
+    "findings": 26,
+    "requestsObserved": 9,
+    "requestsBlocked": [],
+    "warnings": [],
+    "unsupported": [
+      "arbitrary cross-file SVG dependency graphs",
+      "data/blob srcset",
+      "closed Shadow DOM",
+      "perceptual image clustering",
+      "palette role inference"
+    ],
+    "caveat": "Success means the capture finished within its declared scope and limits, not that the whole website was covered."
+  },
+  "files": {
+    "viewer": "index.html",
+    "manifest": "manifest.json",
+    "report": "report.json",
+    "brief": "brief.md",
+    "plainText": "copy/text-flat.txt"
+  },
+  "rights": "Observed assets, copy, fonts and logos belong to their owners. Use this profile for research and reference; obtain permission before reusing third-party material."
+}

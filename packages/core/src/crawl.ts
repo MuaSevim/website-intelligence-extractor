@@ -4,7 +4,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { createHash } from 'node:crypto';
-import { type FindingRecord, type ResourceRecord, type Report, type PageRecord } from './schemas.js';
+import { INFORMATIONAL_CODES, type FindingRecord, type ResourceRecord, type Report, type PageRecord } from './schemas.js';
 import { parseTarget, safePath } from './policy.js';
 import type { Transport } from '../../browser/src/network.js';
 
@@ -104,6 +104,6 @@ export async function crawlSite(start: string, directory: string, transport: Tra
   } finally { await rm(staging, { recursive: true, force: true }); }
   result.report.unsupported = [...new Set(result.report.unsupported)].filter(value => value !== 'crawl');
   result.report.counts = { resources: result.resources.length, findings: result.findings.length };
-  result.report.status = result.pages.some(page => page.status === 'failed') ? 'failed' : result.report.entries.length ? 'partial' : 'success';
+  result.report.status = result.pages.some(page => page.status === 'failed') ? 'failed' : result.report.entries.some(e => !INFORMATIONAL_CODES.has(e.code)) ? 'partial' : 'success';
   return result;
 }

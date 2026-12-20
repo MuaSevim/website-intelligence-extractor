@@ -20,9 +20,18 @@ it('validates strict versioned contracts and exports JSON schemas', () => {
   expect(() => Budgets.parse({ maxPages: 2 })).toThrow();
   expect(() => Finding.parse({ kind: 'copy', text: 'missing provenance' })).toThrow();
   expect(() => ExportManifest.parse({ schemaVersion: '2.0.0' })).toThrow();
-  expect(Object.keys(jsonSchemas())).toHaveLength(5);
+  expect(Object.keys(jsonSchemas()).sort()).toEqual(['Diagnostics', 'ExecutionPlan', 'ExportManifest', 'Finding', 'Resource', 'SiteProfile']);
 });
 it('serves owned fixture HTML and exact image bytes', async () => {
   const server = await startFixture();
   try { expect(await (await fetch(server.origin)).text()).toContain('Website inventory fixture'); expect(Buffer.from(await (await fetch(server.origin + '/pixel.png')).arrayBuffer())).toEqual(pixel); } finally { await server.close(); }
+});
+
+import { deriveStatus } from '../packages/core/src/schemas.js';
+it('derives capture status: sanitization is disclosed but does not make a capture partial', () => {
+  const warn = (code: string) => ({ severity: 'warning' as const, code });
+  expect(deriveStatus([])).toBe('success');
+  expect(deriveStatus([warn('SVG_SANITIZED')])).toBe('success');
+  expect(deriveStatus([warn('SVG_SANITIZED'), warn('REQUEST_BLOCKED')])).toBe('partial');
+  expect(deriveStatus([warn('REQUEST_BLOCKED'), { severity: 'error', code: 'CAPTURE_FAILED' }])).toBe('failed');
 });
